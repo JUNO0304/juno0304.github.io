@@ -56,6 +56,7 @@
     <a href="#profile" data-tab="profile">Profile</a>
     <a href="#projects" data-tab="projects">Projects</a>
     <a href="#experience" data-tab="experience">Experience</a>
+    <a href="#resume" data-tab="resume">Resume</a>
     <a href="#photos" data-tab="photos">Photos</a>
     <a href="#kitchen" data-tab="kitchen">Kitchen</a>
     <a href="#contact" data-tab="contact">Contact</a>
@@ -102,30 +103,35 @@
       <a class="index-card" href="#projects">
         <span class="index-num">01</span>
         <strong>Projects</strong>
-        <span>Utah Arcade, an FPGA-driven two-game arcade machine, and an intruder detector circuit.</span>
+        <span>Utah Arcade, an FPGA-driven two-game arcade machine, and the Recon Alert System, a three-sensor alarm circuit.</span>
       </a>
       <a class="index-card" href="#experience">
         <span class="index-num">02</span>
         <strong>Experience</strong>
-        <span>Peer advising, a hackathon, and ROK Army reconnaissance.</span>
+        <span>Lab assisting, peer advising, a hackathon, and ROK Army reconnaissance.</span>
       </a>
       <a class="index-card" href="#profile">
         <span class="index-num">03</span>
         <strong>Profile</strong>
         <span>Who the subject is when he's not debugging.</span>
       </a>
-      <a class="index-card" href="#photos">
+      <a class="index-card" href="#resume">
         <span class="index-num">04</span>
+        <strong>Resume</strong>
+        <span>The formal one-pager, with a PDF to download.</span>
+      </a>
+      <a class="index-card" href="#photos">
+        <span class="index-num">05</span>
         <strong>Photos</strong>
         <span>Evidence collected in the field: campus, hikes, goats.</span>
       </a>
       <a class="index-card" href="#kitchen">
-        <span class="index-num">05</span>
+        <span class="index-num">06</span>
         <strong>Kitchen</strong>
         <span>Things he cooked. All of them were eaten.</span>
       </a>
       <a class="index-card" href="#contact">
-        <span class="index-num">06</span>
+        <span class="index-num">07</span>
         <strong>Contact</strong>
         <span>Email, LinkedIn, and GitHub.</span>
       </a>
@@ -201,15 +207,15 @@
         </div>
       </a>
 
-      <a class="case-card" href="#projects/intruder-detector">
+      <a class="case-card" href="#projects/recon-alert">
         <div class="case-tab">Case ECE&nbsp;2280</div>
         <div class="case-card-body">
-          <img src="assets/img/ece2280-poster.jpg" alt="Intruder detector project" loading="lazy" class="tall">
+          <img src="assets/img/recon-test-3.webp" alt="Recon Alert System breadboard with the alert LED lit" loading="lazy" class="tall">
           <div>
-            <p class="case-course">ECE 2280 &middot; Course project</p>
-            <h3>Intruder detector</h3>
-            <p>A circuit that watches for intruders three ways, by sound, heat, and shadow, and lights an LED when any of them trips.</p>
-            <ul class="tags"><li>Analog circuits</li><li>Sensors</li></ul>
+            <p class="case-course">ECE 2280 / 2285 &middot; Final project &middot; Spring 2026</p>
+            <h3>Recon Alert System</h3>
+            <p>An analog alarm inspired by my army recon days: it detects shade, body heat, or sound, and lights an LED when any of them trips.</p>
+            <ul class="tags"><li>LTspice</li><li>BJTs</li><li>Op-amp</li><li>NAND logic</li></ul>
             <span class="open-link">Open case file &rarr;</span>
           </div>
         </div>
@@ -547,38 +553,195 @@ if (p1_hit)
     </div>
   </section>
 
-  <!-- ======================= PROJECT: INTRUDER DETECTOR ======================= -->
-  <section class="view" data-view="projects/intruder-detector" data-label="Intruder detector" data-parent="projects" hidden>
+  <!-- ======================= PROJECT: RECON ALERT SYSTEM ======================= -->
+  <section class="view" data-view="projects/recon-alert" data-label="Recon Alert System" data-parent="projects" hidden>
     <a class="back-link" href="#projects">&larr; All case files</a>
     <div class="paper detail">
       <header class="detail-head">
-        <p class="report-head">Case ECE 2280 &middot; Course project</p>
-        <h2>Intruder detector</h2>
+        <p class="report-head">Case ECE 2280 / 2285 &middot; Final project &middot; Spring 2026</p>
+        <h2>Recon Alert System</h2>
         <p class="lede">
-          A circuit that watches a space three different ways: it listens for <strong>sound</strong>,
-          feels for <strong>heat</strong>, and notices a <strong>shadow</strong> passing over it.
-          If any one of them trips, an LED lights up to flag the intruder.
+          An analog alarm circuit that watches an area three ways: it notices a <strong>shadow</strong>,
+          feels <strong>body heat</strong>, and hears <strong>sound</strong>. If any one of them trips,
+          an LED lights up as the alert.
         </p>
         <span class="case-stamp big">Case closed</span>
       </header>
+
+      <div class="stats">
+        <div><strong>3</strong><span>sensors: light, heat, sound</span></div>
+        <div><strong>3</strong><span>2N3904 BJTs</span></div>
+        <div><strong>1</strong><span>LM324 op-amp comparator</span></div>
+        <div><strong>4</strong><span>NAND gates (74HC00)</span></div>
+        <div><strong>5 V</strong><span>single supply</span></div>
+      </div>
+
+      <h3 class="detail-h">Why I built it</h3>
+      <p>
+        In the army I served in a reconnaissance battalion, running search and ambush missions to
+        stop infiltration. On those missions everything depends on noticing small changes around
+        you. Someone sneaking in changes the environment: they make <em>noise</em>, cast a
+        <em>shadow</em>, and give off <em>body heat</em>. This circuit watches for exactly those
+        three things. In a real system, the alert could be relayed to headquarters instead of just
+        lighting an LED.
+      </p>
+
       <div class="two-col">
         <video class="case-video case-video-tall" controls preload="none" playsinline
                poster="assets/img/ece2280-poster.jpg" src="assets/video/ece2280-project.mp4"
-               aria-label="Intruder detector project explanation video">
+               aria-label="Recon Alert System project explanation video">
           Your browser can't play this video.
         </video>
         <div>
           <h3 class="detail-h first">Three ways in, one alarm</h3>
           <ul class="facts">
-            <li><strong>Sound</strong>: a noise above the threshold</li>
-            <li><strong>Heat</strong>: a warm body nearby</li>
-            <li><strong>Shadow</strong>: a sudden drop in light</li>
+            <li><strong>Shade</strong>: an LDR (light-dependent resistor) sees the light drop</li>
+            <li><strong>Heat</strong>: a thermistor warms up</li>
+            <li><strong>Sound</strong>: an electret microphone picks up a noise</li>
           </ul>
-          <p>The video walks through the circuit and shows each trigger in action.</p>
-          <ul class="tags"><li>Analog circuits</li><li>Sensors</li><li>Electronics</li></ul>
-          <p class="muted small">More schematics and notes coming soon.</p>
+          <p>Each sensor has its own branch. The three branches meet at a NAND-gate OR, so any single trigger turns the LED on.</p>
+          <p class="report-head small-head">Parts (all from the lab kit)</p>
+          <ul class="facts compact">
+            <li>LDR, thermistor, electret microphone</li>
+            <li>3 &times; 2N3904 NPN BJT</li>
+            <li>LM324 op-amp</li>
+            <li>74HC00 quad NAND gate</li>
+            <li>Resistors, capacitors, LED</li>
+          </ul>
         </div>
       </div>
+
+      <h3 class="detail-h">Block diagram</h3>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-block-diagram.webp" data-cap="Block diagram of the Recon Alert System">
+          <img src="assets/img/recon-block-diagram.webp" alt="Block diagram: LDR, microphone and thermistor voltage dividers feed BJT amplifiers; the microphone path adds an op-amp comparator; all three meet at an OR gate driving an LED" loading="lazy" class="on-white">
+        </button>
+      </figure>
+
+      <h3 class="detail-h">Schematic</h3>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-schematic.webp" data-cap="LTspice schematic of the Recon Alert System">
+          <img src="assets/img/recon-schematic.webp" alt="LTspice schematic: LDR and thermistor BJT switch branches at the top, the microphone amplifier and op-amp comparator at the bottom, and NAND gates A1 to A4 driving the LED on the right" loading="lazy" class="on-white">
+        </button>
+        <figcaption>Full LTspice schematic. Top: LDR and thermistor branches. Bottom: microphone branch. Right: NAND logic and the LED. Click to enlarge.</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Branch 1: Shade (LDR)</h3>
+      <div class="two-col">
+        <div>
+          <p>
+            The LDR sits in a voltage divider with a 50&nbsp;k&Omega; resistor on a 5&nbsp;V supply. Less
+            light means more LDR resistance, so the divider voltage rises. Once it's high enough,
+            it turns on transistor Q1, which works as a switch: its collector output drops to
+            0&nbsp;V.
+          </p>
+          <p class="formula">V<sub>ldr</sub> = 5&nbsp;V &times; R<sub>ldr</sub> / (50&nbsp;k&Omega; + R<sub>ldr</sub>)</p>
+        </div>
+        <div class="table-wrap">
+          <table class="proto">
+            <thead><tr><th>Condition</th><th>R<sub>ldr</sub></th><th>V<sub>ldr</sub></th></tr></thead>
+            <tbody>
+              <tr><td>Bright light</td><td>262.3&nbsp;&Omega;</td><td>0.026&nbsp;V</td></tr>
+              <tr><td>Room light</td><td>5.19&nbsp;k&Omega;</td><td>0.470&nbsp;V</td></tr>
+              <tr><td>Covered with a thumb</td><td>363.4&nbsp;k&Omega;</td><td><strong>4.395&nbsp;V</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-sim-ldr.webp" data-cap="LTspice: V(ldr) and V(ldroutput) as the LDR resistance increases">
+          <img src="assets/img/recon-sim-ldr.webp" alt="LTspice plot: as LDR resistance rises, V(ldr) climbs and V(ldroutput) falls from 5 V to 0 V" loading="lazy">
+        </button>
+        <figcaption>Simulation: as the LDR resistance goes up (getting darker), V(ldr) rises (green) and the output snaps to 0&nbsp;V once Q1 turns on (red).</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Branch 2: Heat (thermistor)</h3>
+      <div class="two-col">
+        <div>
+          <p>
+            Same idea, flipped. The thermistor's resistance <em>drops</em> as it warms up, so with the
+            thermistor on top of a 1.3&nbsp;k&Omega; resistor, the divider voltage rises with
+            temperature. When it gets high enough to turn on Q2, the output drops to 0&nbsp;V.
+          </p>
+          <p class="formula">V<sub>tc</sub> = 5&nbsp;V &times; 1.3&nbsp;k&Omega; / (R<sub>tc</sub> + 1.3&nbsp;k&Omega;)</p>
+        </div>
+        <div class="table-wrap">
+          <table class="proto">
+            <thead><tr><th>Condition</th><th>R<sub>tc</sub></th><th>V<sub>tc</sub></th></tr></thead>
+            <tbody>
+              <tr><td>Room temperature</td><td>9.45&nbsp;k&Omega;</td><td>0.604&nbsp;V</td></tr>
+              <tr><td>Warmed up</td><td>6.98&nbsp;k&Omega;</td><td><strong>0.785&nbsp;V</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-sim-thermistor.webp" data-cap="LTspice: V(tc) and V(tcoutput) across thermistor resistance">
+          <img src="assets/img/recon-sim-thermistor.webp" alt="LTspice plot of V(tc) and V(tcoutput) as the thermistor resistance is swept from 2 to 20 kilohms" loading="lazy">
+        </button>
+        <figcaption>Simulation: sweeping the thermistor resistance. At low resistance (hot), V(tc) is high and Q2 holds the output at 0&nbsp;V; as it cools, the output returns to 5&nbsp;V.</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Branch 3: Sound (microphone)</h3>
+      <p>
+        A microphone's signal is tiny, so this branch needs more work. A coupling capacitor
+        (4.7&nbsp;&micro;F) strips the DC part. Transistor Q3 amplifies what's left as a
+        common-emitter amplifier. The amplified signal still isn't strong enough to drive the logic,
+        so an LM324 op-amp acts as a <strong>comparator</strong>. A 100&nbsp;k&Omega; / 10&nbsp;k&Omega;
+        divider sets its reference at <strong>454.58&nbsp;mV</strong>. Whenever the amplified sound
+        crosses that line, the comparator output jumps to about 5&nbsp;V.
+      </p>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-sim-mic.webp" data-cap="LTspice: microphone signal, reference voltage, and comparator output">
+          <img src="assets/img/recon-sim-mic.webp" alt="LTspice plot: the amplified microphone signal oscillates around zero, and the comparator output pulses to about 5 V each time it rises above the reference line" loading="lazy">
+        </button>
+        <figcaption>Simulation with a 1&nbsp;kHz test tone: every time the amplified signal (purple) rises above V<sub>ref</sub> (red), the comparator output (cyan) pulses to ~5&nbsp;V.</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Combining them: OR logic out of NAND gates</h3>
+      <p>
+        The lab kit had NAND gates, not OR gates, so I built the OR out of NANDs. The two BJT
+        branches are <em>active-low</em> (0&nbsp;V means "detected"), and a NAND of two active-low
+        signals is exactly an OR (De&nbsp;Morgan's law). So gate A2 gives <em>shade OR heat</em>,
+        and A3 (a NAND wired as an inverter) flips it. The microphone comparator is active-high, so
+        A1 inverts it. Finally A4 NANDs the two inverted signals, which again makes an OR and drives
+        the LED through a 510&nbsp;&Omega; resistor.
+      </p>
+      <div class="table-wrap narrow">
+        <table class="proto truth">
+          <thead><tr><th>Shade</th><th>Heat</th><th>Sound</th><th>LED</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>0</td><td>0</td><td class="off">OFF</td></tr>
+            <tr><td>0</td><td>0</td><td>1</td><td class="on">ON</td></tr>
+            <tr><td>0</td><td>1</td><td>0</td><td class="on">ON</td></tr>
+            <tr><td>0</td><td>1</td><td>1</td><td class="on">ON</td></tr>
+            <tr><td>1</td><td>0</td><td>0</td><td class="on">ON</td></tr>
+            <tr><td>1</td><td>0</td><td>1</td><td class="on">ON</td></tr>
+            <tr><td>1</td><td>1</td><td>0</td><td class="on">ON</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td><td class="on">ON</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Truth table: the LED stays off only when nothing is detected.</p>
+
+      <h3 class="detail-h">On the bench</h3>
+      <p>
+        I built the circuit on two breadboards powered from a bench supply and tested each trigger:
+        covering the LDR, warming the thermistor with my fingers, and tapping the microphone. Each
+        one lit the LED.
+      </p>
+      <div class="three-col">
+        <button type="button" class="thumb" data-full="recon-test-1.webp" data-cap="Testing the Recon Alert System on the breadboard">
+          <img src="assets/img/recon-test-1.webp" alt="Breadboarded circuit with the alert LED lit while a finger triggers a sensor" loading="lazy">
+        </button>
+        <button type="button" class="thumb" data-full="recon-test-2.webp" data-cap="Testing the Recon Alert System on the breadboard">
+          <img src="assets/img/recon-test-2.webp" alt="Breadboarded circuit with the alert LED lit during a sensor test" loading="lazy">
+        </button>
+        <button type="button" class="thumb" data-full="recon-test-3.webp" data-cap="Testing the Recon Alert System on the breadboard">
+          <img src="assets/img/recon-test-3.webp" alt="Close-up of the two breadboards with the LED lit while a sensor is touched" loading="lazy">
+        </button>
+      </div>
+      <ul class="tags"><li>LTspice</li><li>BJT switching &amp; amplification</li><li>Op-amp comparator</li><li>Digital logic</li><li>Breadboarding</li></ul>
     </div>
   </section>
 
@@ -588,14 +751,27 @@ if (p1_hit)
     <div class="paper record">
       <ol class="timeline">
         <li>
+          <p class="when">Fall 2026 &ndash; Present</p>
+          <div>
+            <h3>Lab Assistant, CS 1400 &amp; CS 1410</h3>
+            <p class="where">University of Utah Asia Campus</p>
+            <p>
+              I lead the CS 1400 Python lab sessions for about 20 students: hands-on coding exercises,
+              plus walking people through problem-solving and debugging until it clicks. For CS 1410,
+              I help with C++ questions and proctor exams.
+            </p>
+          </div>
+        </li>
+        <li>
           <p class="when">Spring 2026 &ndash; Fall 2026</p>
           <div>
-            <h3>Peer Advisor</h3>
-            <p class="where">University of Utah Asia Campus &middot; Academic Advising</p>
+            <h3>ECE/CE Peer Advisor</h3>
+            <p class="where">Academic Advising Center &middot; University of Utah Asia Campus</p>
             <p>
               Two semesters helping fellow students find their way through classes, registration,
-              and campus resources. Also helped staff the Electrical &amp; Computer Engineering
-              booth, showing visitors FPGA boards and breadboard circuits up close.
+              and campus life. I helped prepare and run the ECE New Student Information Session,
+              ECE Major/Minor Day, and New Student Orientation, and staffed the Electrical &amp;
+              Computer Engineering booth, showing visitors FPGA boards and breadboard circuits up close.
             </p>
             <div class="record-photos">
               <button type="button" class="thumb" data-full="peer-advisor.webp" data-cap="Peer advisors at the ECE booth, Asia Campus lobby">
@@ -638,20 +814,90 @@ if (p1_hit)
           </div>
         </li>
         <li>
-          <p class="when">In progress</p>
+          <p class="when">Expected Spring 2028</p>
           <div>
-            <h3>B.S. Computer Engineering</h3>
-            <p class="where">University of Utah</p>
-            <p>Coursework in circuits, electronics, and digital system design.</p>
+            <h3>B.S. Electrical and Computer Engineering</h3>
+            <p class="where">University of Utah Asia Campus &middot; Incheon, South Korea</p>
+            <p>GPA 4.0 / 4.0. Coursework in circuits, electronics, programming, and digital system design. See the <a href="#resume">resume</a> for the full list.</p>
           </div>
         </li>
       </ol>
     </div>
   </section>
 
+  <!-- ======================= RESUME ======================= -->
+  <section class="view" data-view="resume" data-label="Resume" hidden>
+    <h2 class="section-title"><span>Exhibit 04</span> The official record</h2>
+    <p class="section-sub">The formal version, for when a case file is a little too casual.</p>
+    <div class="paper resume">
+      <div class="resume-actions">
+        <a class="btn" href="assets/docs/Junho_Yun_Resume.pdf" download>Download PDF</a>
+        <a class="btn btn-ghost" href="assets/docs/Junho_Yun_Resume.pdf" target="_blank" rel="noopener">Open in a new tab</a>
+      </div>
+
+      <header class="resume-head">
+        <h3>Junho Yun</h3>
+        <p><a href="#contact">Contact</a> &middot; <a href="https://www.linkedin.com/in/junho-yun-ba56b541a" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="https://github.com/JUNO0304" target="_blank" rel="noopener">GitHub</a></p>
+      </header>
+
+      <h4 class="resume-h">Education</h4>
+      <div class="resume-item">
+        <div class="resume-row"><strong>University of Utah Asia Campus</strong><span>Incheon, South Korea</span></div>
+        <div class="resume-row"><em>B.S. in Electrical and Computer Engineering</em><span>Expected Spring 2028</span></div>
+        <p>GPA: 4.0 / 4.0</p>
+      </div>
+
+      <h4 class="resume-h">Teaching &amp; campus experience</h4>
+      <div class="resume-item">
+        <div class="resume-row"><strong>Lab Assistant, CS 1400 &amp; CS 1410</strong><span>Fall 2026 &ndash; Present</span></div>
+        <p class="resume-sub">University of Utah Asia Campus</p>
+        <ul>
+          <li>Lead CS 1400 Python lab sessions for about 20 students, teaching programming fundamentals through hands-on coding exercises.</li>
+          <li>Guide CS 1400 students through problem-solving and debugging so they can understand and apply Python concepts.</li>
+          <li>Support CS 1410 students with C++ questions and proctor exams.</li>
+        </ul>
+      </div>
+      <div class="resume-item">
+        <div class="resume-row"><strong>ECE/CE Peer Advisor</strong><span>Spring 2026 &ndash; Present</span></div>
+        <p class="resume-sub">Academic Advising Center, University of Utah Asia Campus</p>
+        <ul>
+          <li>Help prepare and run the ECE New Student Information Session, ECE Major/Minor Day, and New Student Orientation.</li>
+          <li>Guide students during campus events and coordinate communication with students and campus departments.</li>
+        </ul>
+      </div>
+
+      <h4 class="resume-h">Technical skills</h4>
+      <dl class="resume-skills">
+        <div><dt>Programming</dt><dd>Python, C++ &middot; currently learning Verilog</dd></div>
+        <div><dt>Tools &amp; platforms</dt><dd>LTspice, Arduino, Git, GitHub, Intel Quartus, OpenCV</dd></div>
+        <div><dt>Hands-on</dt><dd>Breadboarding, circuit design and testing, sensor integration, digital logic</dd></div>
+      </dl>
+
+      <h4 class="resume-h">Selected engineering projects</h4>
+      <div class="resume-item">
+        <div class="resume-row"><strong><a href="#projects/recon-alert">Recon Alert System</a>, ECE 2285</strong><span>Spring 2026</span></div>
+        <ul>
+          <li>Integrated LDR, thermistor, and electret microphone inputs using BJT amplification and switching, an op-amp comparator, and NAND gates implementing OR logic.</li>
+          <li>Analyzed circuit voltages in LTspice and tested the physical circuit, verifying LED alerts in response to shade, heat, or microphone input.</li>
+        </ul>
+      </div>
+      <div class="resume-item">
+        <div class="resume-row"><strong>Hybrid Detection Entry Light, ECE 1245</strong><span></span></div>
+        <ul>
+          <li>Designed and breadboarded LDR and thermistor sensing paths with op-amp comparators, adjustable thresholds, and NAND-based OR logic.</li>
+          <li>Simulated the design in LTspice and verified LED responses to reduced light, increased temperature, and both together.</li>
+        </ul>
+      </div>
+
+      <h4 class="resume-h">Relevant coursework</h4>
+      <p><strong>Completed:</strong> CS 1400, CS 1410, ECE 1050, ECE 1240/1245, ECE 2280/2285</p>
+      <p><strong>In progress (Fall 2026):</strong> CS 2420, MATH 2250, ECE 3700</p>
+    </div>
+  </section>
+
   <!-- ======================= PHOTOS ======================= -->
   <section class="view" data-view="photos" data-label="Photos" hidden>
-    <h2 class="section-title"><span>Exhibit 04</span> Evidence board</h2>
+    <h2 class="section-title"><span>Exhibit 05</span> Evidence board</h2>
     <p class="section-sub">Photographic evidence collected in the field. Click any photo to take a closer look.</p>
     <div class="corkboard">
       <svg class="string" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
@@ -663,7 +909,7 @@ if (p1_hit)
 
   <!-- ======================= KITCHEN ======================= -->
   <section class="view" data-view="kitchen" data-label="Kitchen" hidden>
-    <h2 class="section-title"><span>Exhibit 05</span> The kitchen lab</h2>
+    <h2 class="section-title"><span>Exhibit 06</span> The kitchen lab</h2>
     <p class="section-sub">Everything here was cooked by the subject. Taste tests available on request.</p>
     <div class="corkboard corkboard-kitchen">
       <div class="board-grid" id="kitchen-board"></div>
@@ -672,7 +918,7 @@ if (p1_hit)
 
   <!-- ======================= CONTACT ======================= -->
   <section class="view" data-view="contact" data-label="Contact" hidden>
-    <h2 class="section-title"><span>Exhibit 06</span> Got a case for me?</h2>
+    <h2 class="section-title"><span>Exhibit 07</span> Got a case for me?</h2>
     <div class="contact-grid">
       <div class="paper contact-card">
         <p class="report-head">How to reach the subject</p>

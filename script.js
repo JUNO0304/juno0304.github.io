@@ -143,7 +143,7 @@ function buildIndex() {
   index = [];
   views.forEach((view) => {
     if ("nosearch" in view.dataset) return;
-    const selector = "h1, h2, h3, p, li, dd, td, th, figcaption, .cap, .code-name, pre code, .index-card";
+    const selector = "h1, h2, h3, h4, p, li, dd, dt, td, th, figcaption, .cap, .code-name, pre code, .index-card, .resume-row";
     view.querySelectorAll(selector).forEach((el) => {
       if (el.querySelector(selector) || el.closest(".tags")) return; // innermost blocks only; skip tag chips
       const text = el.textContent.replace(/\s+/g, " ").trim();
