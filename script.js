@@ -252,8 +252,8 @@ const ghList = document.getElementById("gh-list");
 fetch("https://api.github.com/users/JUNO0304/repos?sort=updated&per_page=20")
   .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
   .then((repos) => {
-    // skip forks and GitHub's tutorial repos
-    const shown = repos.filter((r) => !r.fork && !r.name.startsWith("skills-")).slice(0, 6);
+    // skip forks, GitHub tutorial repos, and this website itself
+    const shown = repos.filter((r) => !r.fork && !r.name.startsWith("skills-") && !r.name.endsWith(".github.io")).slice(0, 6);
     ghList.textContent = "";
     if (!shown.length) {
       ghList.innerHTML = '<p class="muted">No public records yet.</p>';
