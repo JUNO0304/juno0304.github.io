@@ -459,3 +459,10 @@ table.proto { width: 100%; border-collapse: collapse; font-size: 15px; backgroun
   .three-col { grid-template-columns: 1fr 1fr; }
   .resume-skills div { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* ---------- QR card ---------- */
+.side-stack { display: grid; gap: 28px; }
+.qr-card { text-align: center; transform: rotate(-1deg); }
+.qr-card .report-head { text-align: left; }
+.qr-card img { width: 180px; height: 180px; margin: 6px auto 8px; image-rendering: pixelated; border: 6px solid #fbfaf6; box-shadow: 0 3px 8px rgba(0,0,0,0.2); }
+.qr-url { font-family: var(--typewriter); margin: 0 0 12px; letter-spacing: 0.5px; }
