@@ -44,7 +44,7 @@ function buildBoard(el, items, label) {
     tag.className = "tag";
     tag.textContent = title;
     const img = document.createElement("img");
-    img.src = "assets/img/" + item.src;
+    img.src = "/assets/img/" + item.src;
     img.alt = item.cap;
     img.loading = "lazy";
     if (item.pos) img.style.objectPosition = item.pos;
@@ -58,8 +58,10 @@ function buildBoard(el, items, label) {
   });
 }
 
-buildBoard(document.getElementById("board"), evidence, "Exhibit");
-buildBoard(document.getElementById("kitchen-board"), kitchen, "Sample");
+const board = document.getElementById("board");
+const kitchenBoard = document.getElementById("kitchen-board");
+if (board) buildBoard(board, evidence, "Exhibit");
+if (kitchenBoard) buildBoard(kitchenBoard, kitchen, "Sample");
 
 // ---------- Lightbox ----------
 const lightbox = document.getElementById("lightbox");
@@ -67,7 +69,7 @@ const lbImg = document.getElementById("lightbox-img");
 const lbCap = document.getElementById("lightbox-cap");
 
 function openLightbox(src, caption) {
-  lbImg.src = "assets/img/" + src;
+  lbImg.src = "/assets/img/" + src;
   lbImg.alt = caption;
   lbCap.textContent = caption;
   lightbox.showModal();
@@ -78,39 +80,13 @@ document.querySelectorAll(".thumb").forEach((t) =>
 lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
 lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.close(); });
 
-// ---------- Tabs (hash routing) ----------
-const views = [...document.querySelectorAll(".view")];
-const tabs = [...document.querySelectorAll(".tabs a")];
-const baseTitle = "Junho Yun";
-
-function currentRoute() {
-  const r = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
-  return r || "home";
-}
-
-function showView(route) {
-  let view = views.find((v) => v.dataset.view === route) || views.find((v) => v.dataset.view === "404");
-  views.forEach((v) => (v.hidden = v !== view));
-  const tabName = view.dataset.parent || view.dataset.view;
-  tabs.forEach((t) => {
-    const on = t.dataset.tab === tabName;
-    t.classList.toggle("active", on);
-    if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
-  });
-  document.title = route === "home"
-    ? "Junho Yun | Computer Engineering Student at the University of Utah"
-    : `${view.dataset.label} | ${baseTitle}`;
-  // stop any video playing in a view we just left
-  document.querySelectorAll(".view[hidden] video").forEach((v) => v.pause());
-  return view;
-}
-
-function route() {
-  showView(currentRoute());
-  window.scrollTo({ top: 0, behavior: "instant" });
-}
-window.addEventListener("hashchange", route);
-showView(currentRoute());
+// ---------- Old links ----------
+// The site used to be one page with #section links (e.g. /#projects/utah-arcade).
+// Send those to the real pages so old links keep working.
+const ROUTES = ["profile", "projects", "projects/utah-arcade", "projects/recon-alert", "experience",
+  "resume", "photos", "kitchen", "contact"];
+const oldRoute = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+if (location.pathname === "/" && ROUTES.includes(oldRoute)) location.replace("/" + oldRoute + "/");
 
 // ---------- Verilog syntax highlighting ----------
 const VERILOG_KEYWORDS = new Set(("module endmodule input output inout wire reg integer parameter localparam " +
@@ -134,23 +110,36 @@ function highlightVerilog(code) {
 document.querySelectorAll("code.verilog").forEach((el) => { el.innerHTML = highlightVerilog(el.textContent); });
 
 // ---------- Search ----------
+// search-index.json is written by tools/build.py and covers every page.
 const searchInput = document.getElementById("search-input");
 const resultsEl = document.getElementById("search-results");
+const BLOCKS = "h1, h2, h3, h4, p, li, dd, dt, td, th, figcaption, .cap, .code-name, pre code, .index-card, .resume-row";
 let index = [];
+let indexLoad = null;
 let active = -1;
 
-function buildIndex() {
-  index = [];
-  views.forEach((view) => {
-    if ("nosearch" in view.dataset) return;
-    const selector = "h1, h2, h3, h4, p, li, dd, dt, td, th, figcaption, .cap, .code-name, pre code, .index-card, .resume-row";
-    view.querySelectorAll(selector).forEach((el) => {
-      if (el.querySelector(selector) || el.closest(".tags")) return; // innermost blocks only; skip tag chips
-      const text = el.textContent.replace(/\s+/g, " ").trim();
-      if (text.length < 3) return;
-      index.push({ view, el, text, heading: el.matches("h1, h2, h3") });
-    });
-  });
+function loadIndex() {
+  if (!indexLoad) {
+    indexLoad = fetch("/search-index.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((entries) => { index = entries; })
+      .catch(() => {});
+  }
+  return indexLoad;
+}
+
+const normalize = (t) => t.replace(/\s+/g, " ").trim();
+
+function findOnPage(text) {
+  return [...document.querySelectorAll("main " + BLOCKS.split(", ").join(", main "))]
+    .find((el) => normalize(el.textContent) === text);
+}
+
+function flash(el, behavior = "smooth") {
+  el.scrollIntoView({ behavior, block: "center" });
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
 }
 
 function snippet(text, q) {
@@ -170,10 +159,10 @@ function runSearch() {
 
   const seen = new Set();
   const hits = index
-    .filter((e) => e.text.toLowerCase().includes(q))
-    .sort((a, b) => b.heading - a.heading)
+    .filter((e) => e.t.toLowerCase().includes(q))
+    .sort((a, b) => b.h - a.h)
     .filter((e) => {
-      const key = e.view.dataset.view + "|" + e.text.slice(0, 60);
+      const key = e.u + "|" + e.t.slice(0, 60);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -187,7 +176,7 @@ function runSearch() {
       const li = document.createElement("li");
       li.setAttribute("role", "option");
       li.id = "sr-" + i;
-      li.innerHTML = `<span class="sr-view">${escapeHtml(hit.view.dataset.label)}</span><span class="sr-text">${snippet(hit.text, q)}</span>`;
+      li.innerHTML = `<span class="sr-view">${escapeHtml(hit.l)}</span><span class="sr-text">${snippet(hit.t, q)}</span>`;
       li.addEventListener("mousedown", (e) => { e.preventDefault(); goTo(hit); });
       li._hit = hit;
       resultsEl.appendChild(li);
@@ -204,19 +193,26 @@ function closeResults() {
 }
 
 function goTo(hit) {
-  const target = hit.view.dataset.view;
-  if (currentRoute() !== target) {
-    history.pushState(null, "", "#" + target);
-    showView(target);
-  }
   closeResults();
   searchInput.blur();
-  requestAnimationFrame(() => {
-    hit.el.scrollIntoView({ behavior: "smooth", block: "center" });
-    hit.el.classList.remove("flash");
-    void hit.el.offsetWidth;
-    hit.el.classList.add("flash");
-  });
+  if (hit.u === location.pathname) {
+    const el = findOnPage(hit.t);
+    if (el) flash(el);
+  } else {
+    sessionStorage.setItem("find", hit.t);
+    location.href = hit.u;
+  }
+}
+
+// arriving from a search result on another page
+const pending = sessionStorage.getItem("find");
+if (pending) {
+  sessionStorage.removeItem("find");
+  const el = findOnPage(pending);
+  if (el) {
+    if (document.readyState === "complete") flash(el, "instant");
+    else window.addEventListener("load", () => flash(el, "instant"), { once: true });
+  }
 }
 
 function setActive(i) {
@@ -228,8 +224,8 @@ function setActive(i) {
   items[active].scrollIntoView({ block: "nearest" });
 }
 
-searchInput.addEventListener("input", runSearch);
-searchInput.addEventListener("focus", () => { if (searchInput.value.trim().length >= 2) runSearch(); });
+searchInput.addEventListener("input", () => loadIndex().then(runSearch));
+searchInput.addEventListener("focus", () => loadIndex().then(() => { if (searchInput.value.trim().length >= 2) runSearch(); }));
 searchInput.addEventListener("blur", () => setTimeout(closeResults, 100));
 searchInput.addEventListener("keydown", (e) => {
   const items = resultsEl.querySelectorAll("li[role=option]");
@@ -247,9 +243,9 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// ---------- GitHub repos ----------
+// ---------- GitHub repos (Projects page) ----------
 const ghList = document.getElementById("gh-list");
-fetch("https://api.github.com/users/JUNO0304/repos?sort=updated&per_page=20")
+if (ghList) fetch("https://api.github.com/users/JUNO0304/repos?sort=updated&per_page=20")
   .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
   .then((repos) => {
     // skip forks, GitHub tutorial repos, and this website itself
@@ -278,14 +274,13 @@ fetch("https://api.github.com/users/JUNO0304/repos?sort=updated&per_page=20")
   })
   .catch(() => {
     ghList.innerHTML = '<p class="muted">Records are sealed for now. See them on GitHub.</p>';
-  })
-  .finally(buildIndex);
+  });
 
-// ---------- Puzzle ----------
-document.getElementById("puzzle-btn").addEventListener("click", (e) => {
+// ---------- Puzzle (Contact page) ----------
+const puzzleBtn = document.getElementById("puzzle-btn");
+if (puzzleBtn) puzzleBtn.addEventListener("click", (e) => {
   document.getElementById("puzzle-answer").hidden = false;
   e.currentTarget.hidden = true;
 });
 
 document.getElementById("year").textContent = new Date().getFullYear();
-buildIndex();

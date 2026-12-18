@@ -1,0 +1,396 @@
+<!-- Built by tools/build.py from src/site.html: edit that file, not this one. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Utah Arcade: an FPGA Arcade Machine | Junho Yun</title>
+  <meta name="description" content="ECE 3700 final project: a two-game arcade machine with a real joystick, driven by an FPGA. Junho wrote the fighting game and all of the Verilog.">
+  <link rel="canonical" href="https://juno0304.github.io/projects/utah-arcade/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Junho Yun">
+  <meta property="og:title" content="Utah Arcade: an FPGA Arcade Machine">
+  <meta property="og:description" content="ECE 3700 final project: a two-game arcade machine with a real joystick, driven by an FPGA. Junho wrote the fighting game and all of the Verilog.">
+  <meta property="og:url" content="https://juno0304.github.io/projects/utah-arcade/">
+  <meta property="og:image" content="https://juno0304.github.io/assets/og/og-utah-arcade.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Junho Yun">
+  <meta name="google-site-verification" content="qt5jPiEFRvUnW4KHE2bGCndz8oDR-kxGwoo-NboO-6Q">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23e8d5a8'/><circle cx='27' cy='27' r='13' fill='none' stroke='%232a2118' stroke-width='5'/><line x1='37' y1='37' x2='52' y2='52' stroke='%23b03a2e' stroke-width='7' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <a class="brand" href="/">JY<span>/ case #0304</span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+      <input id="search-input" type="search" placeholder="Search the files" autocomplete="off"
+             aria-label="Search the site" aria-controls="search-results" aria-expanded="false">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="/" data-tab="home">Home</a>
+    <a href="/profile/" data-tab="profile">Profile</a>
+    <a href="/projects/" data-tab="projects" class="active" aria-current="page">Projects</a>
+    <a href="/experience/" data-tab="experience">Experience</a>
+    <a href="/resume/" data-tab="resume">Resume</a>
+    <a href="/photos/" data-tab="photos">Photos</a>
+    <a href="/kitchen/" data-tab="kitchen">Kitchen</a>
+    <a href="/contact/" data-tab="contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ======================= PROJECT: UTAH ARCADE ======================= -->
+  <section class="view" data-view="projects/utah-arcade" data-label="Utah Arcade" data-parent="projects">
+    <a class="back-link" href="/projects/">&larr; All case files</a>
+
+    <div class="paper detail">
+      <header class="detail-head">
+        <p class="report-head">Case ECE 3700 &middot; Final project &middot; Fall 2026</p>
+        <h2>Utah Arcade</h2>
+        <p class="lede">
+          A two-game arcade machine with a real joystick and arcade buttons, driven by an Intel
+          MAX&nbsp;10 FPGA. Pick a game from the Utah Arcade menu: <strong>Utah Street Fight</strong>,
+          a fighting game starring our ECE professors and classmates, or <strong>Circuit Blocks</strong>, a falling-block puzzle game where you collect parts and light up an LED.
+        </p>
+        <span class="case-stamp big">Case closed</span>
+      </header>
+
+      <video class="case-video" controls preload="none" playsinline
+             poster="/assets/img/arcade-trailer-poster.jpg" src="/assets/video/utah-arcade-trailer.mp4"
+             aria-label="Utah Arcade official trailer">
+        Your browser can't play this video.
+      </video>
+      <p class="caption">Official trailer</p>
+
+      <div class="stats">
+        <div><strong>2</strong><span>games, one controller</span></div>
+        <div><strong>7</strong><span>playable fighters</span></div>
+        <div><strong>15</strong><span>Verilog modules</span></div>
+        <div><strong>~20k</strong><span>lines of Python in the fighter</span></div>
+        <div><strong>115200</strong><span>baud UART link</span></div>
+      </div>
+
+      <h3 class="detail-h">Who did what</h3>
+      <div class="roles">
+        <div class="role me">
+          <p class="role-who">Me</p>
+          <ul>
+            <li><strong>Utah Street Fight</strong>: designed and built the whole fighting game in Python/Pygame</li>
+            <li><strong>All of the FPGA code</strong>: input handling, match logic, timers, displays, and the UART link</li>
+            <li><strong>Controller case</strong>: modeled in OpenSCAD and 3D printed</li>
+          </ul>
+        </div>
+        <div class="role">
+          <p class="role-who">My teammate</p>
+          <ul>
+            <li><strong>Circuit Blocks</strong>: the falling-block puzzle game</li>
+            <li>Most of the physical build: wiring the joysticks and buttons to the board</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="two-col shots">
+        <figure>
+          <button type="button" class="thumb" data-full="arcade-hydro-prison.webp" data-cap="Utah Street Fight: my character landing his special move">
+            <img src="/assets/img/arcade-hydro-prison.webp" alt="Utah Street Fight cut-in showing Junho's character and the move name Hydro Prison" loading="lazy">
+          </button>
+          <figcaption>Utah Street Fight (mine)</figcaption>
+        </figure>
+        <figure>
+          <button type="button" class="thumb" data-full="arcade-circuit-blocks.webp" data-cap="Circuit Blocks, my teammate's game">
+            <img src="/assets/img/arcade-circuit-blocks.webp" alt="Circuit Blocks gameplay: a falling-block board next to a classroom scene and a grade-report scoreboard" loading="lazy">
+          </button>
+          <figcaption>Circuit Blocks (my teammate's)</figcaption>
+        </figure>
+      </div>
+
+      <h3 class="detail-h">How it fits together</h3>
+      <p>
+        The FPGA owns everything that has to be exact: it debounces the joystick and buttons, keeps
+        the round clock, tracks health and the scoreboard, and drives the 7-segment displays. The PC
+        runs the games and draws the graphics. The two talk over a full-duplex serial link with
+        checksummed packets, and the board picks its mode automatically based on which game connects.
+      </p>
+      <figure class="diagram">
+        <svg viewBox="0 0 960 410" role="img" aria-labelledby="diag-title">
+          <title id="diag-title">Block diagram: controls feed the FPGA, which exchanges packets with the PC games over UART and drives the 7-segment displays</title>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#2a2118"/>
+            </marker>
+          </defs>
+          <g class="d-box"><rect x="20" y="70" width="150" height="90" rx="6"/></g>
+          <text class="d-title" x="95" y="102">Controls</text>
+          <text class="d-text" x="95" y="126">joystick</text>
+          <text class="d-text" x="95" y="146">arcade buttons</text>
+
+          <g class="d-fpga"><rect x="210" y="20" width="410" height="370" rx="8"/></g>
+          <text class="d-title" x="415" y="50">FPGA &middot; DE10-Lite (MAX 10)</text>
+
+          <g class="d-mod"><rect x="230" y="75" width="176" height="60" rx="4"/></g>
+          <text class="d-text" x="318" y="101">debounce</text>
+          <text class="d-small" x="318" y="121">arcade_input</text>
+          <g class="d-mod"><rect x="424" y="75" width="176" height="60" rx="4"/></g>
+          <text class="d-text" x="512" y="101">match_engine</text>
+          <text class="d-small" x="512" y="121">timer &middot; HP &middot; score</text>
+
+          <g class="d-mod"><rect x="230" y="165" width="176" height="60" rx="4"/></g>
+          <text class="d-text" x="318" y="191">link_control</text>
+          <text class="d-small" x="318" y="211">session &middot; watchdog</text>
+          <g class="d-mod"><rect x="424" y="165" width="176" height="60" rx="4"/></g>
+          <text class="d-text" x="512" y="191">uart_rx</text>
+          <text class="d-small" x="512" y="211">command_rx</text>
+
+          <g class="d-mod"><rect x="230" y="255" width="176" height="60" rx="4"/></g>
+          <text class="d-text" x="318" y="281">tetris_stopwatch</text>
+          <text class="d-small" x="318" y="301">MM:SS clock</text>
+          <g class="d-mod"><rect x="424" y="255" width="176" height="60" rx="4"/></g>
+          <text class="d-text" x="512" y="281">uart_tx</text>
+          <text class="d-small" x="512" y="301">status_tx</text>
+
+          <g class="d-mod accent"><rect x="330" y="340" width="170" height="34" rx="4"/></g>
+          <text class="d-text" x="415" y="362">7-segment HEX</text>
+
+          <g class="d-box pc"><rect x="730" y="130" width="210" height="210" rx="6"/></g>
+          <text class="d-title" x="835" y="165">PC</text>
+          <text class="d-text" x="835" y="195">Utah Arcade menu</text>
+          <text class="d-text" x="835" y="220">Utah Street Fight</text>
+          <text class="d-text" x="835" y="245">Circuit Blocks</text>
+          <text class="d-small" x="835" y="275">Python / Pygame</text>
+
+          <line class="d-line" x1="170" y1="105" x2="226" y2="105" marker-end="url(#arrow)"/>
+          <line class="d-line" x1="406" y1="105" x2="420" y2="105" marker-end="url(#arrow)"/>
+          <line class="d-line" x1="730" y1="195" x2="604" y2="195" marker-end="url(#arrow)"/>
+          <text class="d-small" x="667" y="186">commands</text>
+          <text class="d-small" x="667" y="214">13 bytes</text>
+          <line class="d-line" x1="600" y1="285" x2="726" y2="285" marker-end="url(#arrow)"/>
+          <text class="d-small" x="667" y="276">status</text>
+          <text class="d-small" x="667" y="304">28 bytes</text>
+        </svg>
+        <figcaption>Block diagram (module names match the Verilog source)</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Inside the FPGA</h3>
+      <p>
+        Everything on the board is written in Verilog, with Questa testbenches for the main blocks. A few pieces I&rsquo;m happy with:
+      </p>
+
+      <div class="code-card">
+        <p class="code-name">debounce.v <span>Every button and joystick direction goes through this</span></p>
+<pre><code class="verilog">// Active-low switch -> clean active-high pressed.
+// The first two flip-flops synchronize the asynchronous switch input.
+module debounce #(parameter COUNT_MAX = 500000)(
+    input wire clk,
+    input wire reset_n,
+    input wire switch_n,
+    output reg pressed
+);
+    reg sync_a, sync_b;
+    reg [31:0] count;
+
+    always @(posedge clk or negedge reset_n) begin
+        if (!reset_n) begin
+            sync_a <= 1'b1; sync_b <= 1'b1;
+            pressed <= 1'b0; count <= 0;
+        end else begin
+            sync_a <= switch_n;
+            sync_b <= sync_a;
+            if ((~sync_b) == pressed)
+                count <= 0;
+            else if (count >= COUNT_MAX - 1) begin
+                pressed <= ~sync_b;
+                count <= 0;
+            end else
+                count <= count + 1'b1;
+        end
+    end
+endmodule</code></pre>
+        <p class="code-note">Two flip-flops tame the asynchronous input, then a counter only accepts a change that holds steady for 5&nbsp;ms (250,000 cycles at 50&nbsp;MHz in the final build).</p>
+      </div>
+
+      <div class="code-card">
+        <p class="code-name">uart_tx.v <span>The transmitter, as a four-state machine</span></p>
+<pre><code class="verilog">// 8N1 UART transmitter, no parity. 115200 baud at 50 MHz => 434 clocks/bit.
+localparam integer CLKS_PER_BIT = CLOCK_HZ / BAUD;
+localparam IDLE=2'd0, START_BIT=2'd1, DATA_BITS=2'd2, STOP_BIT=2'd3;
+
+case (state)
+    IDLE: begin
+        tx <= 1; busy <= 0; count <= 0;
+        if (start) begin
+            data_latched <= data; busy <= 1; tx <= 0; state <= START_BIT;
+        end
+    end
+    START_BIT: if (count == CLKS_PER_BIT-1) begin
+        count <= 0; bit_index <= 0; tx <= data_latched[0]; state <= DATA_BITS;
+    end else count <= count + 1'b1;
+    DATA_BITS: if (count == CLKS_PER_BIT-1) begin
+        count <= 0;
+        if (bit_index == 7) begin tx <= 1; state <= STOP_BIT; end
+        else begin bit_index <= bit_index + 1'b1; tx <= data_latched[bit_index + 1'b1]; end
+    end else count <= count + 1'b1;
+    STOP_BIT: if (count == CLKS_PER_BIT-1) begin
+        count <= 0; busy <= 0; done <= 1; state <= IDLE;
+    end else count <= count + 1'b1;
+endcase</code></pre>
+      </div>
+
+      <div class="code-card">
+        <p class="code-name">match_engine.v + health_system.v <span>The referee lives in hardware</span></p>
+<pre><code class="verilog">// Damage table (combinational)
+function [7:0] damage;
+    input [2:0] code;
+    case (code)
+        1: damage = 8;  2: damage = 12;
+        3: damage = 2;  4: damage = 3;
+        default: damage = 0;
+    endcase
+endfunction
+
+// A round ends on time-out or knockout
+wire end_round = active && (timeout || ko1 || ko2);
+
+// Health can't go below zero
+if (p1_hit)
+    p1_health <= (p1_damage >= p1_health) ? 8'd0 : p1_health - p1_damage;</code></pre>
+        <p class="code-note">The PC reports hits, but the FPGA decides damage, knockouts, the 99-second round clock, and who wins.</p>
+      </div>
+
+      <h3 class="detail-h">Talking to the PC</h3>
+      <p>
+        One shared protocol serves both games: UART at 115200 baud, 8N1, full duplex, 3.3&nbsp;V logic.
+        Every packet carries a magic header and a CRC-8 checksum, so a corrupted byte is thrown
+        out instead of turning into a ghost button press.
+      </p>
+      <div class="table-wrap">
+        <table class="proto">
+          <thead><tr><th>Direction</th><th>Size</th><th>Header</th><th>Carries</th></tr></thead>
+          <tbody>
+            <tr><td>PC &rarr; FPGA</td><td>13 bytes</td><td><code>C3 3C</code></td><td>Hello (picks the game mode), heartbeat every ~100&nbsp;ms, hits</td></tr>
+            <tr><td>FPGA &rarr; PC</td><td>28 bytes</td><td><code>A5 5A</code></td><td>Game state, clock, health, wins, button bitmap, press counters</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>If the heartbeat stops, a watchdog on the FPGA drops the session and resets the clock, so a crashed game never leaves the board stuck mid-round.</p>
+
+      <h3 class="detail-h">Wiring</h3>
+      <div class="two-col">
+        <button type="button" class="thumb" data-full="arcade-wiring.webp" data-cap="Two-player wiring for the DE10-Lite JP1 header">
+          <img src="/assets/img/arcade-wiring.webp" alt="Wiring diagram: DE10-Lite JP1 header pin map for two players, breadboard power rails, and home buttons" loading="lazy">
+        </button>
+        <div>
+          <p>Two players, each with a joystick and four buttons, plus menu and home buttons, all land on the board's 40-pin JP1 header.</p>
+          <ul class="facts">
+            <li>Switches are active-low with the FPGA's internal pull-ups</li>
+            <li>Each player gets a separate breadboard rail from a 3.3&nbsp;V pin</li>
+            <li>The serial link uses a 3.3&nbsp;V USB-UART adapter</li>
+            <li>The 5&nbsp;V pin is marked &ldquo;do not use&rdquo; for a reason</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="detail-h">The controller</h3>
+      <div class="two-col">
+        <div class="stack">
+          <button type="button" class="thumb" data-full="arcade-panel-render.webp" data-cap="OpenSCAD model of the control panel">
+            <img src="/assets/img/arcade-panel-render.webp" alt="OpenSCAD render of the control panel with holes for a joystick and buttons" loading="lazy" class="contain">
+          </button>
+          <button type="button" class="thumb" data-full="arcade-panel.webp" data-cap="The printed panel with a joystick and button installed">
+            <img src="/assets/img/arcade-panel.webp" alt="3D printed control panel with a blue joystick and an arcade button" loading="lazy">
+          </button>
+        </div>
+        <div>
+          <p>
+            I modeled the controller case in OpenSCAD so every hole size and screw position is a
+            parameter, then printed it in PLA. The box took about five and a half hours to print,
+            the lid about an hour and twenty minutes.
+          </p>
+          <ul class="facts">
+            <li>Parametric model: change a button size, regenerate, reprint</li>
+            <li>Test inserts printed first to check the fit</li>
+            <li>Fits a full-size arcade joystick and arcade buttons</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="detail-h">Utah Street Fight</h3>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="arcade-fighters.webp" data-cap="The Utah Street Fight roster">
+          <img src="/assets/img/arcade-fighters.webp" alt="Pixel-art roster of Utah Street Fight characters in fighting poses" loading="lazy">
+        </button>
+      </figure>
+      <p>
+        The game I built: a 2D fighter with seven playable characters (five of our ECE
+        professors, a classmate, and me), each with a combo, a skill, and a full-gauge
+        special. Fights play against a CPU opponent, or two players on the shared controller.
+        It runs on a shared combat engine (movement, hit reactions, knockdowns, recovery) so a new
+        character only defines its own moves.
+      </p>
+
+      <div class="fighter">
+        <img src="/assets/img/arcade-junho-sprite.webp" alt="Pixel-art sprite of Junho's character in a fighting stance" loading="lazy">
+        <div>
+          <p class="report-head">Fighter profile: Junho</p>
+          <p>Yes, I put myself in the game. My weapon of choice is a large water bottle.</p>
+          <table class="moves">
+            <tbody>
+              <tr><th>Bottle combo</th><td>Horizontal swing, overhead smash, rising uppercut that launches the opponent</td></tr>
+              <tr><th>Hydro Guard</th><td>Raises the bottle to block incoming hits</td></tr>
+              <tr><th>Hydro Cyclone</th><td>Spins and keeps moving: five quick hits and a knockback finisher</td></tr>
+              <tr><th>Hydro Prison</th><td>Ultimate: a ground slam, a giant bottle traps the opponent, fills with water, then throws them out</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="arcade-stage-lab.webp" data-cap="One of the stages: an ECE lab">
+          <img src="/assets/img/arcade-stage-lab.webp" alt="Pixel-art stage background of an engineering lab" loading="lazy">
+        </button>
+        <figcaption>Stages are set around the ECE building: classrooms, the department, and the lab.</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Demo day</h3>
+      <div class="two-col">
+        <button type="button" class="thumb" data-full="arcade-setup.webp" data-cap="Utah Arcade, fully wired up">
+          <img src="/assets/img/arcade-setup.webp" alt="Utah Arcade running on a big screen with the FPGA board and controls on the table" loading="lazy">
+        </button>
+        <div>
+          <p>The full setup: the DE10-Lite with its 7-segment clock running, breadboards fanning out to two joysticks and the buttons, and the game menu on the big screen.</p>
+          <ul class="tags"><li>Verilog</li><li>Intel MAX 10 / DE10-Lite</li><li>Quartus</li><li>Questa</li><li>UART</li><li>Python / Pygame</li><li>OpenSCAD</li><li>3D printing</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>Case remains open &middot; &copy; <span id="year">2026</span> Junho Yun</p>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+  <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
+  <figure>
+    <img id="lightbox-img" alt="">
+    <figcaption id="lightbox-cap"></figcaption>
+  </figure>
+</dialog>
+
+<script src="/script.js"></script>
+</body>
+</html>

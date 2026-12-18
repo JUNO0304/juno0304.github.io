@@ -1,0 +1,264 @@
+<!-- Built by tools/build.py from src/site.html: edit that file, not this one. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recon Alert System: a Three-Sensor Alarm Circuit | Junho Yun</title>
+  <meta name="description" content="ECE 2280/2285 final project: an analog alarm that detects shade, body heat, or sound with BJT amplifiers, an op-amp comparator, and NAND logic.">
+  <link rel="canonical" href="https://juno0304.github.io/projects/recon-alert/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Junho Yun">
+  <meta property="og:title" content="Recon Alert System: a Three-Sensor Alarm Circuit">
+  <meta property="og:description" content="ECE 2280/2285 final project: an analog alarm that detects shade, body heat, or sound with BJT amplifiers, an op-amp comparator, and NAND logic.">
+  <meta property="og:url" content="https://juno0304.github.io/projects/recon-alert/">
+  <meta property="og:image" content="https://juno0304.github.io/assets/og/og-recon-alert.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Junho Yun">
+  <meta name="google-site-verification" content="qt5jPiEFRvUnW4KHE2bGCndz8oDR-kxGwoo-NboO-6Q">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23e8d5a8'/><circle cx='27' cy='27' r='13' fill='none' stroke='%232a2118' stroke-width='5'/><line x1='37' y1='37' x2='52' y2='52' stroke='%23b03a2e' stroke-width='7' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <a class="brand" href="/">JY<span>/ case #0304</span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+      <input id="search-input" type="search" placeholder="Search the files" autocomplete="off"
+             aria-label="Search the site" aria-controls="search-results" aria-expanded="false">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="/" data-tab="home">Home</a>
+    <a href="/profile/" data-tab="profile">Profile</a>
+    <a href="/projects/" data-tab="projects" class="active" aria-current="page">Projects</a>
+    <a href="/experience/" data-tab="experience">Experience</a>
+    <a href="/resume/" data-tab="resume">Resume</a>
+    <a href="/photos/" data-tab="photos">Photos</a>
+    <a href="/kitchen/" data-tab="kitchen">Kitchen</a>
+    <a href="/contact/" data-tab="contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ======================= PROJECT: RECON ALERT SYSTEM ======================= -->
+  <section class="view" data-view="projects/recon-alert" data-label="Recon Alert System" data-parent="projects">
+    <a class="back-link" href="/projects/">&larr; All case files</a>
+    <div class="paper detail">
+      <header class="detail-head">
+        <p class="report-head">Case ECE 2280 / 2285 &middot; Final project &middot; Spring 2026</p>
+        <h2>Recon Alert System</h2>
+        <p class="lede">
+          An analog alarm circuit that watches an area three ways: it notices a <strong>shadow</strong>,
+          feels <strong>body heat</strong>, and hears <strong>sound</strong>. If any one of them trips,
+          an LED lights up as the alert.
+        </p>
+        <span class="case-stamp big">Case closed</span>
+      </header>
+
+      <div class="stats">
+        <div><strong>3</strong><span>sensors: light, heat, sound</span></div>
+        <div><strong>3</strong><span>2N3904 BJTs</span></div>
+        <div><strong>1</strong><span>LM324 op-amp comparator</span></div>
+        <div><strong>4</strong><span>NAND gates (74HC00)</span></div>
+        <div><strong>5 V</strong><span>single supply</span></div>
+      </div>
+
+      <h3 class="detail-h">Why I built it</h3>
+      <p>
+        In the army I served in a reconnaissance battalion, running search and ambush missions to
+        stop infiltration. On those missions everything depends on noticing small changes around
+        you. Someone sneaking in changes the environment: they make <em>noise</em>, cast a
+        <em>shadow</em>, and give off <em>body heat</em>. This circuit watches for exactly those
+        three things. In a real system, the alert could be relayed to headquarters instead of just
+        lighting an LED.
+      </p>
+
+      <div class="two-col">
+        <video class="case-video case-video-tall" controls preload="none" playsinline
+               poster="/assets/img/ece2280-poster.jpg" src="/assets/video/ece2280-project.mp4"
+               aria-label="Recon Alert System project explanation video">
+          Your browser can't play this video.
+        </video>
+        <div>
+          <h3 class="detail-h first">Three ways in, one alarm</h3>
+          <ul class="facts">
+            <li><strong>Shade</strong>: an LDR (light-dependent resistor) sees the light drop</li>
+            <li><strong>Heat</strong>: a thermistor warms up</li>
+            <li><strong>Sound</strong>: an electret microphone picks up a noise</li>
+          </ul>
+          <p>Each sensor has its own branch. The three branches meet at a NAND-gate OR, so any single trigger turns the LED on.</p>
+          <p class="report-head small-head">Parts (all from the lab kit)</p>
+          <ul class="facts compact">
+            <li>LDR, thermistor, electret microphone</li>
+            <li>3 &times; 2N3904 NPN BJT</li>
+            <li>LM324 op-amp</li>
+            <li>74HC00 quad NAND gate</li>
+            <li>Resistors, capacitors, LED</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="detail-h">Block diagram</h3>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-block-diagram.webp" data-cap="Block diagram of the Recon Alert System">
+          <img src="/assets/img/recon-block-diagram.webp" alt="Block diagram: LDR, microphone and thermistor voltage dividers feed BJT amplifiers; the microphone path adds an op-amp comparator; all three meet at an OR gate driving an LED" loading="lazy" class="on-white">
+        </button>
+      </figure>
+
+      <h3 class="detail-h">Schematic</h3>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-schematic.webp" data-cap="LTspice schematic of the Recon Alert System">
+          <img src="/assets/img/recon-schematic.webp" alt="LTspice schematic: LDR and thermistor BJT switch branches at the top, the microphone amplifier and op-amp comparator at the bottom, and NAND gates A1 to A4 driving the LED on the right" loading="lazy" class="on-white">
+        </button>
+        <figcaption>Full LTspice schematic. Top: LDR and thermistor branches. Bottom: microphone branch. Right: NAND logic and the LED. Click to enlarge.</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Branch 1: Shade (LDR)</h3>
+      <div class="two-col">
+        <div>
+          <p>
+            The LDR sits in a voltage divider with a 50&nbsp;k&Omega; resistor on a 5&nbsp;V supply. Less
+            light means more LDR resistance, so the divider voltage rises. Once it's high enough,
+            it turns on transistor Q1, which works as a switch: its collector output drops to
+            0&nbsp;V.
+          </p>
+          <p class="formula">V<sub>ldr</sub> = 5&nbsp;V &times; R<sub>ldr</sub> / (50&nbsp;k&Omega; + R<sub>ldr</sub>)</p>
+        </div>
+        <div class="table-wrap">
+          <table class="proto">
+            <thead><tr><th>Condition</th><th>R<sub>ldr</sub></th><th>V<sub>ldr</sub></th></tr></thead>
+            <tbody>
+              <tr><td>Bright light</td><td>262.3&nbsp;&Omega;</td><td>0.026&nbsp;V</td></tr>
+              <tr><td>Room light</td><td>5.19&nbsp;k&Omega;</td><td>0.470&nbsp;V</td></tr>
+              <tr><td>Covered with a thumb</td><td>363.4&nbsp;k&Omega;</td><td><strong>4.395&nbsp;V</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-sim-ldr.webp" data-cap="LTspice: V(ldr) and V(ldroutput) as the LDR resistance increases">
+          <img src="/assets/img/recon-sim-ldr.webp" alt="LTspice plot: as LDR resistance rises, V(ldr) climbs and V(ldroutput) falls from 5 V to 0 V" loading="lazy">
+        </button>
+        <figcaption>Simulation: as the LDR resistance goes up (getting darker), V(ldr) rises (green) and the output snaps to 0&nbsp;V once Q1 turns on (red).</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Branch 2: Heat (thermistor)</h3>
+      <div class="two-col">
+        <div>
+          <p>
+            Same idea, flipped. The thermistor's resistance <em>drops</em> as it warms up, so with the
+            thermistor on top of a 1.3&nbsp;k&Omega; resistor, the divider voltage rises with
+            temperature. When it gets high enough to turn on Q2, the output drops to 0&nbsp;V.
+          </p>
+          <p class="formula">V<sub>tc</sub> = 5&nbsp;V &times; 1.3&nbsp;k&Omega; / (R<sub>tc</sub> + 1.3&nbsp;k&Omega;)</p>
+        </div>
+        <div class="table-wrap">
+          <table class="proto">
+            <thead><tr><th>Condition</th><th>R<sub>tc</sub></th><th>V<sub>tc</sub></th></tr></thead>
+            <tbody>
+              <tr><td>Room temperature</td><td>9.45&nbsp;k&Omega;</td><td>0.604&nbsp;V</td></tr>
+              <tr><td>Warmed up</td><td>6.98&nbsp;k&Omega;</td><td><strong>0.785&nbsp;V</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-sim-thermistor.webp" data-cap="LTspice: V(tc) and V(tcoutput) across thermistor resistance">
+          <img src="/assets/img/recon-sim-thermistor.webp" alt="LTspice plot of V(tc) and V(tcoutput) as the thermistor resistance is swept from 2 to 20 kilohms" loading="lazy">
+        </button>
+        <figcaption>Simulation: sweeping the thermistor resistance. At low resistance (hot), V(tc) is high and Q2 holds the output at 0&nbsp;V; as it cools, the output returns to 5&nbsp;V.</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Branch 3: Sound (microphone)</h3>
+      <p>
+        A microphone's signal is tiny, so this branch needs more work. A coupling capacitor
+        (4.7&nbsp;&micro;F) strips the DC part. Transistor Q3 amplifies what's left as a
+        common-emitter amplifier. The amplified signal still isn't strong enough to drive the logic,
+        so an LM324 op-amp acts as a <strong>comparator</strong>. A 100&nbsp;k&Omega; / 10&nbsp;k&Omega;
+        divider sets its reference at <strong>454.58&nbsp;mV</strong>. Whenever the amplified sound
+        crosses that line, the comparator output jumps to about 5&nbsp;V.
+      </p>
+      <figure class="wide-fig">
+        <button type="button" class="thumb" data-full="recon-sim-mic.webp" data-cap="LTspice: microphone signal, reference voltage, and comparator output">
+          <img src="/assets/img/recon-sim-mic.webp" alt="LTspice plot: the amplified microphone signal oscillates around zero, and the comparator output pulses to about 5 V each time it rises above the reference line" loading="lazy">
+        </button>
+        <figcaption>Simulation with a 1&nbsp;kHz test tone: every time the amplified signal (purple) rises above V<sub>ref</sub> (red), the comparator output (cyan) pulses to ~5&nbsp;V.</figcaption>
+      </figure>
+
+      <h3 class="detail-h">Combining them: OR logic out of NAND gates</h3>
+      <p>
+        The lab kit had NAND gates, not OR gates, so I built the OR out of NANDs. The two BJT
+        branches are <em>active-low</em> (0&nbsp;V means "detected"), and a NAND of two active-low
+        signals is exactly an OR (De&nbsp;Morgan's law). So gate A2 gives <em>shade OR heat</em>,
+        and A3 (a NAND wired as an inverter) flips it. The microphone comparator is active-high, so
+        A1 inverts it. Finally A4 NANDs the two inverted signals, which again makes an OR and drives
+        the LED through a 510&nbsp;&Omega; resistor.
+      </p>
+      <div class="table-wrap narrow">
+        <table class="proto truth">
+          <thead><tr><th>Shade</th><th>Heat</th><th>Sound</th><th>LED</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>0</td><td>0</td><td class="off">OFF</td></tr>
+            <tr><td>0</td><td>0</td><td>1</td><td class="on">ON</td></tr>
+            <tr><td>0</td><td>1</td><td>0</td><td class="on">ON</td></tr>
+            <tr><td>0</td><td>1</td><td>1</td><td class="on">ON</td></tr>
+            <tr><td>1</td><td>0</td><td>0</td><td class="on">ON</td></tr>
+            <tr><td>1</td><td>0</td><td>1</td><td class="on">ON</td></tr>
+            <tr><td>1</td><td>1</td><td>0</td><td class="on">ON</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td><td class="on">ON</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Truth table: the LED stays off only when nothing is detected.</p>
+
+      <h3 class="detail-h">On the bench</h3>
+      <p>
+        I built the circuit on two breadboards powered from a bench supply and tested each trigger:
+        covering the LDR, warming the thermistor with my fingers, and tapping the microphone. Each
+        one lit the LED.
+      </p>
+      <div class="three-col">
+        <button type="button" class="thumb" data-full="recon-test-1.webp" data-cap="Testing the Recon Alert System on the breadboard">
+          <img src="/assets/img/recon-test-1.webp" alt="Breadboarded circuit with the alert LED lit while a finger triggers a sensor" loading="lazy">
+        </button>
+        <button type="button" class="thumb" data-full="recon-test-2.webp" data-cap="Testing the Recon Alert System on the breadboard">
+          <img src="/assets/img/recon-test-2.webp" alt="Breadboarded circuit with the alert LED lit during a sensor test" loading="lazy">
+        </button>
+        <button type="button" class="thumb" data-full="recon-test-3.webp" data-cap="Testing the Recon Alert System on the breadboard">
+          <img src="/assets/img/recon-test-3.webp" alt="Close-up of the two breadboards with the LED lit while a sensor is touched" loading="lazy">
+        </button>
+      </div>
+      <ul class="tags"><li>LTspice</li><li>BJT switching &amp; amplification</li><li>Op-amp comparator</li><li>Digital logic</li><li>Breadboarding</li></ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>Case remains open &middot; &copy; <span id="year">2026</span> Junho Yun</p>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+  <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
+  <figure>
+    <img id="lightbox-img" alt="">
+    <figcaption id="lightbox-cap"></figcaption>
+  </figure>
+</dialog>
+
+<script src="/script.js"></script>
+</body>
+</html>

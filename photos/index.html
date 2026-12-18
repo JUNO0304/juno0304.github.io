@@ -1,0 +1,84 @@
+<!-- Built by tools/build.py from src/site.html: edit that file, not this one. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photos | Junho Yun</title>
+  <meta name="description" content="Photos from campus, hikes, and around Salt Lake City.">
+  <link rel="canonical" href="https://juno0304.github.io/photos/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Junho Yun">
+  <meta property="og:title" content="Photos">
+  <meta property="og:description" content="Photos from campus, hikes, and around Salt Lake City.">
+  <meta property="og:url" content="https://juno0304.github.io/photos/">
+  <meta property="og:image" content="https://juno0304.github.io/assets/og/og-photos.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="author" content="Junho Yun">
+  <meta name="google-site-verification" content="qt5jPiEFRvUnW4KHE2bGCndz8oDR-kxGwoo-NboO-6Q">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23e8d5a8'/><circle cx='27' cy='27' r='13' fill='none' stroke='%232a2118' stroke-width='5'/><line x1='37' y1='37' x2='52' y2='52' stroke='%23b03a2e' stroke-width='7' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <a class="brand" href="/">JY<span>/ case #0304</span></a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+      <input id="search-input" type="search" placeholder="Search the files" autocomplete="off"
+             aria-label="Search the site" aria-controls="search-results" aria-expanded="false">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="/" data-tab="home">Home</a>
+    <a href="/profile/" data-tab="profile">Profile</a>
+    <a href="/projects/" data-tab="projects">Projects</a>
+    <a href="/experience/" data-tab="experience">Experience</a>
+    <a href="/resume/" data-tab="resume">Resume</a>
+    <a href="/photos/" data-tab="photos" class="active" aria-current="page">Photos</a>
+    <a href="/kitchen/" data-tab="kitchen">Kitchen</a>
+    <a href="/contact/" data-tab="contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ======================= PHOTOS ======================= -->
+  <section class="view" data-view="photos" data-label="Photos">
+    <h2 class="section-title"><span>Exhibit 05</span> Evidence board</h2>
+    <p class="section-sub">Photographic evidence collected in the field. Click any photo to take a closer look.</p>
+    <div class="corkboard">
+      <svg class="string" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
+        <polyline points="12,8 38,30 63,10 88,34 62,58 36,80 86,90" />
+      </svg>
+      <div class="board-grid" id="board"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>Case remains open &middot; &copy; <span id="year">2026</span> Junho Yun</p>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+  <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
+  <figure>
+    <img id="lightbox-img" alt="">
+    <figcaption id="lightbox-cap"></figcaption>
+  </figure>
+</dialog>
+
+<script src="/script.js"></script>
+</body>
+</html>
