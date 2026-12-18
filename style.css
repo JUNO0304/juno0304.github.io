@@ -460,9 +460,34 @@ table.proto { width: 100%; border-collapse: collapse; font-size: 15px; backgroun
   .resume-skills div { grid-template-columns: 1fr; gap: 0; }
 }
 
-/* ---------- QR card ---------- */
-.side-stack { display: grid; gap: 28px; }
-.qr-card { text-align: center; transform: rotate(-1deg); }
-.qr-card .report-head { text-align: left; }
-.qr-card img { width: 180px; height: 180px; margin: 6px auto 8px; image-rendering: pixelated; border: 6px solid #fbfaf6; box-shadow: 0 3px 8px rgba(0,0,0,0.2); }
-.qr-url { font-family: var(--typewriter); margin: 0 0 12px; letter-spacing: 0.5px; }
+/* ---------- Hero: photo + QR ---------- */
+.folder-body { grid-template-columns: minmax(300px, 480px) 1fr; }
+.folder-body .dossier { padding-top: 64px; min-width: 0; }
+.folder-body .dossier h1 { white-space: nowrap; font-size: clamp(40px, 5.4vw, 76px); }
+.hero-evidence { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 2.4vw, 30px); align-items: start; padding-top: 8px; }
+.qr-shot {
+  position: relative; margin: 22px 0 0; background: #fff; padding: 12px 12px 12px;
+  transform: rotate(2.5deg); box-shadow: var(--shadow); text-align: center;
+}
+.qr-shot img { width: 100%; height: auto; aspect-ratio: 1; display: block; image-rendering: pixelated; }
+.qr-shot figcaption {
+  font-family: var(--typewriter); font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--ink-soft); margin-top: 8px; line-height: 1.6;
+}
+.qr-shot figcaption a { font-size: 11px; letter-spacing: 1px; }
+.tape {
+  position: absolute; top: -12px; left: 50%; width: 92px; height: 26px; margin-left: -46px; z-index: 2;
+  background: rgba(240, 228, 190, 0.85); box-shadow: 0 1px 3px rgba(0,0,0,0.15); transform: rotate(-4deg);
+}
+@media (max-width: 1000px) and (min-width: 821px) {
+  .folder-body { grid-template-columns: minmax(260px, 340px) 1fr; }
+  .fields > div { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 820px) {
+  .folder-body { grid-template-columns: 1fr; }
+  .folder-body .dossier { padding-top: 0; }
+  .folder-body .stamp { position: static; justify-self: start; margin: 4px 0 0 6px; transform: rotate(-4deg); }
+  .folder-body .dossier h1 { white-space: normal; }
+  .hero-evidence { max-width: 460px; margin: 10px auto 0; width: 100%; }
+  .hero-evidence .mugshot { max-width: none; margin: 0; }
+}
