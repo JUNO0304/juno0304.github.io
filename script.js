@@ -294,6 +294,7 @@ const searchInput = $("#search-input");
 const resultsEl = $("#search-results");
 const BLOCKS = "h1, h2, h3, h4, p, li, dd, dt, td, th, figcaption, .cap, .code-name, pre code, .resume-row";
 const DOOR = "585579aed1c5241bcec5569704f0863f09f42a230a3329daf11e8314025a0e28";
+const SIGN = "83a0e1082dad"; // what the door says, readable only with the right word
 let index = [];
 let indexLoad = null;
 let active = -1;
@@ -315,6 +316,11 @@ async function isDoor(q) {
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("") === DOOR;
 }
 
+async function doorSign(q) {
+  const key = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("sign " + q)));
+  return new TextDecoder().decode(Uint8Array.from(SIGN.match(/../g), (h, i) => parseInt(h, 16) ^ key[i]));
+}
+
 function snippet(text, q) {
   const i = text.toLowerCase().indexOf(q);
   const start = Math.max(0, i - 40);
@@ -326,14 +332,14 @@ function snippet(text, q) {
 
 async function runSearch() {
   const q = searchInput.value.trim().toLowerCase();
-  const door = await isDoor(q);
+  const door = await isDoor(q) && await doorSign(q);
   if (q !== searchInput.value.trim().toLowerCase()) return; // typed on while we were checking
   resultsEl.replaceChildren();
   active = -1;
   if (q.length < 2) return closeResults();
 
   const seen = new Set();
-  const hits = door ? [{ u: "/aurora/", l: "\u2726", t: "A light in the snow", away: true }] : index
+  const hits = door ? [{ u: "/aurora/", l: "\u2726", t: door, away: true }] : index
     .filter((e) => e.t.toLowerCase().includes(q))
     .sort((a, b) => b.h - a.h)
     .filter((e) => {
