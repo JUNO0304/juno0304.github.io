@@ -2,7 +2,7 @@
 // they can be changed on the page. The store checks the editing password itself and
 // only ever holds the comments locked with the album's passphrase.
 const Words = (() => {
-  const words = { home: "" }; // the store's address
+  const words = { home: "https://script.google.com/macros/s/AKfycbx7qYzhyCwzm54d9TiTjvZiSfPmRk7rLR9ZHglP1uaFwLAKaTuLutWJbVE26u_zy1dU-Q/exec" }; // the store's address
   let now = null; // what the store has: { v, items }
 
   // Photos that belong together: the same day, and words that start the same way.
