@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>눈 내리는 마을</title>
+  <title>오로라 아래</title>
   <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#050b1f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="village.css?v=9dba4c75">
+  <link rel="stylesheet" href="village.css?v=0400cb38">
 </head>
 <body class="asleep">
   <canvas id="sky" aria-hidden="true"></canvas>
-  <div class="pan" id="pan"><svg id="village" viewBox="0 0 1600 620" role="group" aria-label="눈 덮인 마을"></svg></div>
+  <div id="land"><img src="scene.webp" width="1536" height="424" alt="눈 덮인 바위에 앉아 오로라를 보는 두 사람"><i></i></div>
   <canvas id="snow" aria-hidden="true"></canvas>
 
   <div id="stars" role="group" aria-label="사진이 든 별" hidden></div>
@@ -23,11 +23,11 @@
 
   <main>
     <form class="gate" id="gate" autocomplete="off">
-      <h1>마을이 잠들어 있어</h1>
-      <label for="pass">둘만 아는 말을 적으면 불이 켜져</label>
+      <h1>하늘이 잠들어 있어</h1>
+      <label for="pass">둘만 아는 말을 적으면 오로라가 깨어나</label>
       <div class="row">
         <input id="pass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-        <button type="submit">불 켜기</button>
+        <button type="submit">깨우기</button>
       </div>
       <p id="msg" role="status"></p>
     </form>
@@ -39,25 +39,26 @@
   </main>
 
   <button class="all" id="all" type="button" hidden>사진 모아보기</button>
-  <button class="all" id="pen" type="button" hidden>글 고치기</button>
+  <button class="pen" type="button" hidden>코멘트 고치기</button>
 
-  <dialog id="strip" aria-label="이어지는 사진">
-    <h2><span id="s-text"></span><time id="s-date"></time></h2>
-    <div id="s-row"></div>
-    <button id="s-play" type="button">움직여 보기</button>
-    <button class="nav prev" type="button" aria-label="이전 순간"></button>
-    <button class="nav next" type="button" aria-label="다음 순간"></button>
-    <button class="close" type="button" aria-label="닫기"></button>
-  </dialog>
-
-  <dialog id="view" aria-label="사진">
+  <dialog id="view" tabindex="-1" aria-label="사진">
     <figure>
       <img id="v-img" alt="">
       <video id="v-vid" controls loop muted playsinline hidden></video>
-      <figcaption><time id="v-date"></time><span id="v-text"></span><button id="v-pen" type="button" hidden>고치기</button></figcaption>
+      <figcaption>
+        <small id="v-count"></small><time id="v-date"></time>
+        <span id="v-text"></span>
+        <form id="note" hidden>
+          <textarea id="n-text" rows="2" maxlength="400" placeholder="이 사진에 코멘트 달기" aria-label="코멘트"></textarea>
+          <input id="n-date" type="date" aria-label="날짜">
+          <span id="n-say" role="status"></span>
+          <button type="submit">저장</button>
+        </form>
+      </figcaption>
     </figure>
     <button class="nav prev" type="button" aria-label="이전 사진"></button>
     <button class="nav next" type="button" aria-label="다음 사진"></button>
+    <button class="pen" type="button" hidden>코멘트 고치기</button>
     <button class="close" type="button" aria-label="닫기"></button>
   </dialog>
 
@@ -66,17 +67,20 @@
     <div id="grid-items"></div>
   </dialog>
 
-  <dialog id="edit" aria-labelledby="e-title">
-    <form>
-      <h2 id="e-title">글 고치기</h2>
-      <ol id="e-list"></ol>
-      <footer><p id="e-say" role="status"></p><button id="e-save" type="submit">모두 저장</button></footer>
+  <dialog id="ask" aria-labelledby="a-label">
+    <form autocomplete="off">
+      <label id="a-label" for="a-pin">코멘트를 고치려면 비밀번호를 적어줘</label>
+      <div class="row">
+        <input id="a-pin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <button type="submit">확인</button>
+      </div>
+      <p id="a-say" role="status"></p>
     </form>
     <button class="close" type="button" aria-label="닫기"></button>
   </dialog>
 
   <script src="lock.js?v=f5df127b"></script>
-  <script src="words.js?v=6bb04807"></script>
-  <script src="village.js?v=52af196e"></script>
+  <script src="words.js?v=fa06bb28"></script>
+  <script src="village.js?v=31bbd430"></script>
 </body>
 </html>

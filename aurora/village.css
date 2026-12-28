@@ -7,28 +7,16 @@ body { margin: 0; overflow: hidden; background: var(--night); color: var(--snow)
 #snow { pointer-events: none; }
 :focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
 
-/* the village is always at least as wide as the screen; on a phone you drag it sideways */
-.pan { position: fixed; inset: auto 0 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.pan::-webkit-scrollbar { display: none; }
-/* once the lights are on we look up: the village sinks and the sky opens */
-.pan { transition: transform 3.2s cubic-bezier(0.4, 0, 0.2, 1); }
-.awake .pan { transform: translateY(max(0px, 100% - 38vh)); }
-#village { display: block; width: max(100vw, 142vh); height: auto; aspect-ratio: 1600 / 620; }
-
-/* windows */
-.w .glass { fill: #1b2547; transition: fill 1.6s ease; }
-.w .halo { opacity: 0; transition: opacity 1.8s ease; }
-.w.on .glass { fill: url(#lit); }
-.w.on .halo { opacity: 0.75; }
-.pool, .lamp-glow { opacity: 0; transition: opacity 2.6s ease; }
-.awake .pool { opacity: 1; }
-.awake .lamp-glow { opacity: 0.9; }
-.aurora-snow { opacity: 0; transition: opacity 5s ease; }
-.awake .aurora-snow { opacity: 1; animation: breathe 13s ease-in-out infinite alternate; }
-@keyframes breathe { to { opacity: 0.55; } }
-.smoke { opacity: 0; }
-.awake .smoke { animation: smoke 9s linear var(--d) infinite; }
-@keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 20% { opacity: 0.32; } 100% { opacity: 0; transform: translate(34px, -92px) scale(2.3); } }
+/* the picture: sky cut out, water half see-through. Always wide enough to keep
+   the two of them in the middle; on very wide screens it sinks a little */
+#land { position: fixed; left: 50%; bottom: min(0px, 54vh - 27.6vw); width: max(100vw, 160vh); aspect-ratio: 1536 / 424; transform: translateX(-50%); pointer-events: none; }
+#land img { display: block; width: 100%; height: 100%; filter: brightness(0.5) saturate(0.7); transition: filter 5s ease; }
+.awake #land img { filter: none; }
+/* the lantern */
+#land i { position: absolute; left: 63.4%; top: 79%; width: 34%; aspect-ratio: 1.5; transform: translate(-50%, -50%); mix-blend-mode: screen; opacity: 0; transition: opacity 3s ease;
+  background: radial-gradient(closest-side, rgba(255, 190, 96, 0.5), rgba(255, 150, 60, 0.16) 38%, transparent); }
+.awake #land i { opacity: 0.9; animation: flame 5.3s ease-in-out 3s infinite; }
+@keyframes flame { 0%, 100% { opacity: 0.9; } 22% { opacity: 0.68; } 38% { opacity: 0.95; } 61% { opacity: 0.74; } 80% { opacity: 1; } }
 
 /* words */
 main { position: fixed; inset: 0; z-index: 1; display: grid; justify-items: center; align-content: start; padding: 15vh 20px 0; pointer-events: none; text-align: center; }
@@ -63,6 +51,7 @@ h1 { font-weight: 400; font-size: clamp(28px, 4.4vw, 50px); line-height: 1.3; ma
 .star[data-side="left"] span { left: 0; transform: none; text-align: left; }
 .star[data-side="right"] span { left: auto; right: 0; transform: none; text-align: right; }
 .star:hover span, .star:focus-visible span { opacity: 1; }
+.star b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 14em; }
 .star time { display: block; font: 14px/1.6 "Gowun Batang", serif; color: #d3e0f7; }
 
 .title { transition: opacity 1.6s ease; pointer-events: none; }
@@ -71,22 +60,6 @@ h1 { font-weight: 400; font-size: clamp(28px, 4.4vw, 50px); line-height: 1.3; ma
 .awake h1 { font-size: clamp(26px, 3.4vw, 40px); }
 .back { position: fixed; z-index: 2; left: 20px; top: 16px; color: #c3d0ee; font-size: 15px; text-underline-offset: 4px; }
 .all { z-index: 2; position: fixed; right: 18px; bottom: 18px; padding: 14px 18px; border-radius: 10px; }
-
-/* a moment, unfolded */
-#strip { width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; color: var(--snow); }
-#strip[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 18px; padding: 26px 76px 24px; }
-#strip h2 { margin: 0; text-align: center; font: 700 30px/1.2 "Gaegu", cursive; }
-#strip time { display: block; font: 15px/1.6 "Gowun Batang", serif; color: #c3d0ee; }
-#s-row { position: relative; width: 100%; max-width: 1500px; height: 100%; }
-#s-row button { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; transition: left 0.45s ease, top 0.45s ease, width 0.45s ease, height 0.45s ease; }
-#s-row img { display: block; width: 100%; height: 100%; object-fit: cover; border: 5px solid #fffaf0; border-radius: 3px; box-shadow: 0 0 40px rgba(96, 255, 190, 0.25); }
-#s-row button:hover img { border-color: #ffe5b3; }
-#s-row video { display: block; width: 100%; height: 100%; object-fit: cover; border: 5px solid #fffaf0; border-radius: 3px; }
-#s-row span { position: absolute; left: 5px; right: 5px; bottom: 5px; padding: 26px 10px 8px; background: linear-gradient(transparent, rgba(5, 11, 31, 0.82)); color: #fff; font: 700 21px/1.2 "Gaegu", cursive; word-break: keep-all; }
-.moving #s-row button { visibility: hidden; transition: none; }
-.moving #s-row button.now { visibility: visible; }
-#s-play { font: 700 16px/1 "Gowun Batang", serif; color: #3a2208; background: var(--warm); border: 0; padding: 14px 20px; border-radius: 10px; cursor: pointer; }
-#s-play:hover { background: #ffe5b3; }
 
 /* photo */
 dialog { border: 0; padding: 0; background: none; color: #3b2a1c; max-width: none; max-height: none; }
@@ -97,27 +70,30 @@ dialog::backdrop { background: radial-gradient(circle at 50% 40%, rgba(10, 58, 6
 #view img, #view video { display: block; max-width: 100%; max-height: min(68vh, 760px); margin: 0 auto; }
 figcaption { padding: 12px 4px 16px; font: 700 24px/1.35 "Gaegu", cursive; word-break: keep-all; max-width: 34em; }
 figcaption time { display: block; font: 15px/1.6 "Gowun Batang", serif; color: #8a6b48; }
-#v-pen { float: right; margin-left: 12px; font: 15px/1 "Gowun Batang", serif; color: #6b4a26; background: none; border: 1px solid #c9ad85; border-radius: 8px; padding: 8px 11px; cursor: pointer; }
-#v-pen:hover { background: #f6e7cb; }
-#pen { right: auto; left: 18px; }
+figcaption small { float: right; font: 15px/1.6 "Gowun Batang", serif; color: #8a6b48; }
+#v-text { display: block; max-height: 18vh; overflow-y: auto; white-space: pre-line; overflow-wrap: anywhere; }
+#view:focus { outline: none; }
 
-/* changing the words */
-#edit { width: min(720px, 100vw); height: 100vh; height: 100dvh; margin: auto; color: var(--snow); background: #0b1430; }
-#edit form { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
-#edit h2 { margin: 0; padding: 22px 24px 14px; font-weight: 400; font-size: 28px; }
-#e-list { list-style: none; margin: 0; padding: 0 24px; overflow-y: auto; scrollbar-color: #6f83b8 transparent; }
-#e-list li { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid #2a3a6c; }
-#e-list img, #e-list video { width: 96px; height: 112px; object-fit: cover; border-radius: 4px; }
-#e-list div { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; align-content: start; }
-#e-list input:not([type=checkbox]) { min-width: 0; font: 16px/1.3 "Gowun Batang", serif; color: var(--snow); background: #14204a; border: 1px solid #6f83b8; border-radius: 8px; padding: 10px 12px; color-scheme: dark; }
-#e-list input[type=text] { grid-column: 1 / -1; }
-#e-list label { font-size: 15px; color: #c3d0ee; }
-#e-list [type=checkbox] { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px; accent-color: var(--warm); }
-#edit footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 24px; border-top: 1px solid #2a3a6c; }
-#e-say { margin: 0; color: var(--warm); font-size: 15px; line-height: 1.5; word-break: keep-all; }
-#e-save { flex: none; font: 700 16px/1 "Gowun Batang", serif; color: #3a2208; background: var(--warm); border: 0; border-radius: 10px; padding: 14px 20px; cursor: pointer; }
-#e-save:hover { background: #ffe5b3; }
-#e-save:disabled { opacity: 0.6; cursor: wait; }
+/* the comments */
+.editing figcaption small { float: none; display: block; text-align: right; }
+.pen { position: fixed; z-index: 2; left: 18px; bottom: 18px; font: 15px/1 "Gowun Batang", serif; color: #fffaf0; background: rgba(5, 14, 28, 0.62); border: 1px solid rgba(255, 250, 240, 0.45); border-radius: 10px; padding: 13px 16px; cursor: pointer; }
+.pen:hover { background: rgba(30, 60, 74, 0.85); }
+#note { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; width: min(520px, 74vw); padding-top: 2px; }
+#note textarea { grid-column: 1 / -1; resize: none; font: 700 23px/1.35 "Gaegu", cursive; color: #3b2a1c; background: #fff; border: 1px solid #b89a70; border-radius: 6px; padding: 9px 11px; }
+#note textarea::placeholder { color: #80694c; }
+#note input { font: 15px/1 "Gowun Batang", serif; color: #6b4a26; background: none; border: 1px solid #b89a70; border-radius: 6px; padding: 8px; }
+#note button { font: 700 16px/1 "Gowun Batang", serif; color: #3a2208; background: var(--warm); border: 0; border-radius: 8px; padding: 12px 18px; cursor: pointer; }
+#note button:hover { background: #ffc766; }
+#n-say { font: 14px/1.4 "Gowun Batang", serif; color: #6b4a26; text-align: right; }
+.editing #view img, .editing #view video { max-height: min(56vh, 660px); }
+#view figure:has(#note:not([hidden])) { max-width: 94vw; }
+#ask { width: min(420px, calc(100vw - 32px)); margin: auto; padding: 34px 26px 20px; border-radius: 14px; color: var(--snow); background: #0b1a30; text-align: center; }
+#ask label { display: block; padding: 0 26px; word-break: keep-all; }
+#ask .row { margin-top: 16px; }
+#ask input { width: 160px; min-width: 0; font: 18px/1 "Gowun Batang", serif; color: var(--snow); background: #14264a; border: 1px solid #6f83b8; border-right: 0; border-radius: 10px 0 0 10px; padding: 13px 16px; }
+#ask form button { font: 700 16px/1 "Gowun Batang", serif; color: #3a2208; background: var(--warm); border: 0; border-radius: 0 10px 10px 0; padding: 0 20px; cursor: pointer; }
+#a-say { min-height: 1.7em; margin: 12px 0 0; font-size: 15px; color: var(--warm); word-break: keep-all; }
+#ask .close { right: 8px; top: 8px; transform: scale(0.8); }
 
 .nav, .close { position: absolute; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255, 250, 240, 0.14); cursor: pointer; }
 .nav:hover, .close:hover { background: rgba(255, 250, 240, 0.3); }
@@ -135,10 +111,9 @@ figcaption time { display: block; font: 15px/1.6 "Gowun Batang", serif; color: #
 @media (max-width: 700px) {
   main { padding-top: 13vh; }
   .nav { top: auto; bottom: 18px; }
-  .prev { left: calc(50% - 60px); } .next { right: calc(50% - 60px); }
-  #strip[open] { padding-inline: 16px; }
-  #strip .prev { left: 16px; } #strip .next { right: 16px; }
-  #e-list label, #e-list input[type=date] { grid-column: 1 / -1; }
+  .prev { left: auto; right: 78px; } .next { right: 18px; }
+  #view figure { margin-bottom: 40px; }
+  .editing #view img, .editing #view video { max-height: 44vh; }
   #grid-items { columns: 2; column-gap: 10px; padding-inline: 12px; }
   #grid-items button { margin-bottom: 10px; }
 }
