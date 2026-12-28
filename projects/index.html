@@ -19,94 +19,143 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="author" content="Junho Yun">
   <meta name="google-site-verification" content="qt5jPiEFRvUnW4KHE2bGCndz8oDR-kxGwoo-NboO-6Q">
+  <meta name="theme-color" content="#2a2048">
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23e8d5a8'/><circle cx='27' cy='27' r='13' fill='none' stroke='%232a2118' stroke-width='5'/><line x1='37' y1='37' x2='52' y2='52' stroke='%23b03a2e' stroke-width='7' stroke-linecap='round'/></svg>">
+  <link rel="icon" type="image/png" href="/assets/desk/i-home.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <script>
+    // pick the wallpaper before anything is drawn: visitor's own time of day, unless they chose one
+    (function () {
+      var t; try { t = localStorage.getItem("sky"); } catch (e) {}
+      var h = new Date().getHours();
+      document.documentElement.dataset.sky = t || (h >= 7 && h < 16 ? "day" : h >= 5 && h < 20 ? "dusk" : "night");
+      document.documentElement.classList.add("js");
+    })();
+  </script>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-row">
-    <a class="brand" href="/">JY<span>/ case #0304</span></a>
-    <div class="search" role="search">
-      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
-      <input id="search-input" type="search" placeholder="Search the files" autocomplete="off"
-             aria-label="Search the site" aria-controls="search-results" aria-expanded="false">
-      <kbd class="search-key" aria-hidden="true">/</kbd>
-      <ul id="search-results" class="search-results" role="listbox" hidden></ul>
-    </div>
-  </div>
-  <nav class="tabs" aria-label="Sections">
-    <a href="/" data-tab="home">Home</a>
-    <a href="/profile/" data-tab="profile">Profile</a>
-    <a href="/projects/" data-tab="projects" class="active" aria-current="page">Projects</a>
-    <a href="/experience/" data-tab="experience">Experience</a>
-    <a href="/resume/" data-tab="resume">Resume</a>
-    <a href="/photos/" data-tab="photos">Photos</a>
-    <a href="/kitchen/" data-tab="kitchen">Kitchen</a>
-    <a href="/contact/" data-tab="contact">Contact</a>
-  </nav>
-</header>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ======================= WALLPAPER (things on the roof are links) ======================= -->
+<div class="scene" id="scene">
+  <a class="spot" style="--x:470;--y:232;--w:52;--h:93" href="/projects/utah-arcade/" data-tip="Play with Utah Arcade" tabindex="-1" aria-hidden="true"></a>
+  <a class="spot" style="--x:330;--y:263;--w:107;--h:70" href="/projects/recon-alert/" data-tip="See the alarm circuit" tabindex="-1" aria-hidden="true"></a>
+  <a class="spot" style="--x:204;--y:266;--w:78;--h:68" href="/kitchen/" data-tip="What's cooking?" tabindex="-1" aria-hidden="true"></a>
+  <a class="spot" style="--x:134;--y:262;--w:32;--h:72" href="/photos/" data-tip="Look at the photos" tabindex="-1" aria-hidden="true"></a>
+  <a class="spot" style="--x:543;--y:270;--w:34;--h:64" href="/contact/" data-tip="Send me a letter" tabindex="-1" aria-hidden="true"></a>
+  <i class="steam" style="--x:222;--y:262"></i><i class="steam" style="--x:228;--y:262;--d:.9s"></i><i class="steam" style="--x:234;--y:262;--d:1.7s"></i>
+  <i class="led" style="--x:410;--y:280"></i>
+</div>
+
+<!-- ======================= DESKTOP ======================= -->
+<nav class="icons" aria-label="Sections">
+    <a class="icon" href="/"><img src="/assets/desk/i-home.png" alt="" width="48" height="48"><span>Welcome</span></a>
+    <a class="icon" href="/profile/"><img src="/assets/desk/i-profile.png" alt="" width="48" height="48"><span>About me</span></a>
+    <a class="icon" href="/projects/"><img src="/assets/desk/i-projects.png" alt="" width="48" height="48"><span>Projects</span></a>
+    <a class="icon" href="/experience/"><img src="/assets/desk/i-experience.png" alt="" width="48" height="48"><span>Experience</span></a>
+    <a class="icon" href="/resume/"><img src="/assets/desk/i-resume.png" alt="" width="48" height="48"><span>Resume</span></a>
+    <a class="icon" href="/photos/"><img src="/assets/desk/i-photos.png" alt="" width="48" height="48"><span>Photos</span></a>
+    <a class="icon" href="/kitchen/"><img src="/assets/desk/i-kitchen.png" alt="" width="48" height="48"><span>Kitchen</span></a>
+    <a class="icon" href="/contact/"><img src="/assets/desk/i-contact.png" alt="" width="48" height="48"><span>Contact</span></a>
+</nav>
 
 <main id="main">
-
-  <!-- ======================= PROJECTS (list) ======================= -->
-  <section class="view" data-view="projects" data-label="Projects">
-    <h2 class="section-title"><span>Exhibit 02</span> Case files</h2>
-    <p class="section-sub">Projects the subject has worked on. Open a file for the full story.</p>
-
-    <div class="case-list">
-      <a class="case-card" href="/projects/utah-arcade/">
-        <div class="case-tab">Case ECE&nbsp;3700</div>
-        <div class="case-card-body">
-          <img src="/assets/img/arcade-trailer-poster.jpg" alt="Utah Arcade title screen" loading="lazy">
-          <div>
-            <p class="case-course">ECE 3700 &middot; Digital System Design &middot; Fall 2026</p>
-            <h3>Utah Arcade</h3>
-            <p>A two-game arcade machine with a real joystick, driven by an FPGA. I wrote the fighting game and all of the Verilog.</p>
-            <ul class="tags"><li>Verilog</li><li>FPGA</li><li>UART</li><li>Python</li><li>3D printing</li></ul>
-            <span class="open-link">Open case file &rarr;</span>
-          </div>
+  <article class="win" data-path="/projects/" data-icon="projects" aria-label="Projects">
+    <header class="bar">
+      <img src="/assets/desk/i-projects.png" alt="" width="20" height="20"><span>Projects</span>
+      <button class="ctl min" type="button" aria-label="Minimize"></button>
+      <button class="ctl max" type="button" aria-label="Maximize"></button>
+      <button class="ctl x" type="button" aria-label="Close"></button>
+    </header>
+    <div class="win-body" tabindex="0">
+    <h1 class="page-title">Projects</h1>
+    <div class="folder-list">
+      <a class="folder-row" href="/projects/utah-arcade/">
+        <img src="/assets/img/arcade-trailer-poster.jpg" alt="Utah Arcade title screen" loading="lazy">
+        <div>
+          <h2>Utah Arcade</h2>
+          <p class="meta">ECE 3700, Digital System Design. Fall 2026</p>
+          <p>A two-game arcade machine with a real joystick, driven by an FPGA. I wrote the fighting game and all of the Verilog.</p>
+          <ul class="tags"><li>Verilog</li><li>FPGA</li><li>UART</li><li>Python</li><li>3D printing</li></ul>
         </div>
       </a>
-
-      <a class="case-card" href="/projects/recon-alert/">
-        <div class="case-tab">Case ECE&nbsp;2280</div>
-        <div class="case-card-body">
-          <img src="/assets/img/recon-test-3.webp" alt="Recon Alert System breadboard with the alert LED lit" loading="lazy" class="tall">
-          <div>
-            <p class="case-course">ECE 2280 / 2285 &middot; Final project &middot; Spring 2026</p>
-            <h3>Recon Alert System</h3>
-            <p>An analog alarm inspired by my army recon days: it detects shade, body heat, or sound, and lights an LED when any of them trips.</p>
-            <ul class="tags"><li>LTspice</li><li>BJTs</li><li>Op-amp</li><li>NAND logic</li></ul>
-            <span class="open-link">Open case file &rarr;</span>
-          </div>
+      <a class="folder-row" href="/projects/recon-alert/">
+        <img src="/assets/img/recon-test-3.webp" alt="Recon Alert System breadboard with the alert LED lit" loading="lazy">
+        <div>
+          <h2>Recon Alert System</h2>
+          <p class="meta">ECE 2280 / 2285, final project. Spring 2026</p>
+          <p>An analog alarm inspired by my army recon days: it detects shade, body heat, or sound, and lights an LED when any of them trips.</p>
+          <ul class="tags"><li>LTspice</li><li>BJTs</li><li>Op-amp</li><li>NAND logic</li></ul>
         </div>
       </a>
     </div>
-
-    <div class="gh">
-      <h3 class="gh-title">Additional records on GitHub</h3>
-      <div class="gh-list" id="gh-list"><p class="muted">Pulling records from GitHub&hellip;</p></div>
-      <a class="btn btn-ghost btn-light" href="https://github.com/JUNO0304" target="_blank" rel="noopener">See all on GitHub</a>
+    <h2 class="rule">More on GitHub</h2>
+    <div class="gh-list" id="gh-list"><p class="muted">Loading repositories&hellip;</p></div>
+    <a class="btn alt" href="https://github.com/JUNO0304" target="_blank" rel="noopener">See all on GitHub</a>
     </div>
-  </section>
-
+  </article>
 </main>
 
-<footer class="footer">
-  <p>Case remains open &middot; &copy; <span id="year">2026</span> Junho Yun</p>
+<aside class="widgets" aria-label="Widgets">
+  <section class="widget">
+    <h2><img src="/assets/desk/i-clock.png" alt="" width="18" height="18">My two time zones</h2>
+    <dl class="clocks">
+      <div><dt>Salt Lake City</dt><dd data-tz="America/Denver">--:--</dd></div>
+      <div><dt>Incheon</dt><dd data-tz="Asia/Seoul">--:--</dd></div>
+    </dl>
+  </section>
+  <section class="widget">
+    <h2><img src="/assets/desk/i-experience.png" alt="" width="18" height="18">Right now</h2>
+    <ul class="now">
+      <li><a href="/experience/"><strong>Lab Assistant</strong> CS 1400 &amp; CS 1410</a></li>
+      <li><a href="/resume/"><strong>B.S. in ECE</strong> expected Spring 2028</a></li>
+      <li><a href="/contact/"><strong>Looking for</strong> hardware &amp; embedded internships</a></li>
+    </ul>
+  </section>
+  <section class="widget" id="roll" hidden>
+    <h2><img src="/assets/desk/i-photos.png" alt="" width="18" height="18">Photo roll</h2>
+    <a href="/photos/"><img id="roll-img" alt=""><span id="roll-cap"></span></a>
+  </section>
+</aside>
+
+<!-- ======================= TASKBAR ======================= -->
+<footer class="taskbar">
+  <button class="start" id="start" type="button" aria-expanded="false" aria-controls="menu"><img src="/assets/desk/i-home.png" alt="" width="24" height="24">Junho</button>
+  <div class="tasks" id="tasks"></div>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search the site" aria-controls="search-results" aria-expanded="false">
+    <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+  </div>
+  <button class="tray" id="sky" type="button" title="Change the time of day" aria-label="Change the time of day"><img src="/assets/desk/i-sky.png" alt="" width="24" height="24"></button>
+  <span class="tray-clock" id="tray-clock" aria-hidden="true"></span>
 </footer>
 
+<nav class="menu" id="menu" aria-label="Menu" hidden>
+  <ul>
+      <li><a href="/"><img src="/assets/desk/i-home.png" alt="" width="24" height="24">Welcome</a></li>
+      <li><a href="/profile/"><img src="/assets/desk/i-profile.png" alt="" width="24" height="24">About me</a></li>
+      <li><a href="/projects/"><img src="/assets/desk/i-projects.png" alt="" width="24" height="24">Projects</a></li>
+      <li class=sub><a href="/projects/utah-arcade/"><img src="/assets/desk/i-arcade.png" alt="" width="24" height="24">Utah Arcade</a></li>
+      <li class=sub><a href="/projects/recon-alert/"><img src="/assets/desk/i-recon.png" alt="" width="24" height="24">Recon Alert System</a></li>
+      <li><a href="/experience/"><img src="/assets/desk/i-experience.png" alt="" width="24" height="24">Experience</a></li>
+      <li><a href="/resume/"><img src="/assets/desk/i-resume.png" alt="" width="24" height="24">Resume</a></li>
+      <li><a href="/photos/"><img src="/assets/desk/i-photos.png" alt="" width="24" height="24">Photos</a></li>
+      <li><a href="/kitchen/"><img src="/assets/desk/i-kitchen.png" alt="" width="24" height="24">Kitchen</a></li>
+      <li><a href="/contact/"><img src="/assets/desk/i-contact.png" alt="" width="24" height="24">Contact</a></li>
+  </ul>
+  <p>
+    <a href="https://www.linkedin.com/in/junho-yun-ba56b541a" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/JUNO0304" target="_blank" rel="noopener">GitHub</a>
+  </p>
+</nav>
+
 <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
-  <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
-  <figure>
-    <img id="lightbox-img" alt="">
-    <figcaption id="lightbox-cap"></figcaption>
-  </figure>
+  <div class="bar"><span id="lightbox-cap"></span><button class="ctl x" type="button" aria-label="Close"></button></div>
+  <img id="lightbox-img" alt="">
 </dialog>
 
 <script src="/script.js"></script>

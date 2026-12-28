@@ -4,7 +4,7 @@
 // =====================================================================
 const evidence = [
   { src: "lab-selfie.webp",     cap: "Spotted in the engineering building" },
-  { src: "goats.webp",          cap: "Known associates (goats)" },
+  { src: "goats.webp",          cap: "Made some friends (goats)" },
   { src: "bridge-dusk.webp",    cap: "Evening run over the campus bridge" },
   { src: "block-u-seat.webp",   cap: "Claimed the Block U" },
   { src: "virtual-shades.webp", cap: "Testing some virtual shades" },
@@ -25,68 +25,199 @@ const kitchen = [
   { src: "food-cream-pasta.webp",    cap: "Spinach & mushroom cream pasta" },
 ];
 
-// ---------- Photo boards ----------
-const rotations = [-4, 3, -2, 5, -3, 2, -5, 4, -1, 3, -3, 2];
+// =====================================================================
+//  The desktop. Every page is a real page with its text in a window; this
+//  script lets those windows open side by side without reloading.
+// =====================================================================
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const main = $("#main");
+const small = matchMedia("(max-width: 820px)");
+const ROUTES = new Set($$("#menu li a").map((a) => a.getAttribute("href")));
 
-function buildBoard(el, items, label) {
-  items.forEach((item, i) => {
-    const letter = String.fromCharCode(65 + i);
-    const title = `${label} ${letter}`;
+// The site used to be one page with #section links. Keep those working.
+const oldRoute = "/" + decodeURIComponent(location.hash.replace(/^#\/?/, "")) + "/";
+if (location.pathname === "/" && ROUTES.has(oldRoute)) location.replace(oldRoute);
+
+// ---------- Windows ----------
+let zTop = 10;
+let opened = 0;
+const wins = () => $$(".win", main);
+const shown = () => wins().filter((w) => !w.classList.contains("minned"));
+const topWin = () => shown().sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+const nameOf = (w) => $(".bar span", w).textContent;
+
+function setUrl(path, title, push) {
+  if (location.pathname !== path) history[push ? "pushState" : "replaceState"]({}, "", path);
+  if (title) document.title = title;
+}
+
+function focusWin(w, push = false) {
+  if (!w) {
+    drawTasks();
+    return setUrl("/", "Junho Yun | Computer Engineering Student at the University of Utah", false);
+  }
+  w.classList.remove("minned");
+  if (w !== topWin() || !w.style.zIndex) w.style.zIndex = ++zTop;
+  wins().forEach((o) => o.classList.toggle("active", o === w));
+  // the 404 window belongs to no address
+  if (ROUTES.has(w.dataset.path)) setUrl(w.dataset.path, w.dataset.title, push);
+  drawTasks();
+}
+
+function hideWin(w, remove) {
+  $$("video", w).forEach((v) => v.pause());
+  if (remove) w.remove(); else w.classList.add("minned");
+  w.classList.remove("active");
+  focusWin(topWin());
+}
+
+function drawTasks() {
+  const current = topWin();
+  $("#tasks").replaceChildren(...wins().sort((a, b) => a.dataset.n - b.dataset.n).map((w) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "task" + (w === current ? " active" : "");
+    const img = new Image(24, 24);
+    img.src = `/assets/desk/i-${w.dataset.icon}.png`;
+    img.alt = "";
+    const label = document.createElement("span");
+    label.textContent = nameOf(w);
+    b.append(img, label);
+    b.addEventListener("click", () => (w === topWin() ? hideWin(w) : focusWin(w)));
+    return b;
+  }));
+}
+
+async function openPath(path, { push = true } = {}) {
+  let w = wins().find((x) => x.dataset.path === path);
+  if (!w) {
+    let doc;
+    try {
+      const r = await fetch(path);
+      if (!r.ok) throw r.status;
+      doc = new DOMParser().parseFromString(await r.text(), "text/html");
+    } catch (e) {
+      location.href = path;       // offline or odd server: fall back to a normal visit
+      return null;
+    }
+    w = wins().find((x) => x.dataset.path === path); // a double click may have opened it meanwhile
+    if (!w) {
+      w = document.adoptNode($(".win", doc));
+      w.dataset.title = doc.title;
+      const step = (opened % 5) * 30;
+      w.style.left = Math.min(236 + step, Math.max(innerWidth - 420, 0)) + "px";
+      w.style.top = 24 + step + "px";
+      w.style.maxHeight = `calc(100vh - var(--taskbar) - ${32 + step}px)`;
+      w.classList.add("opening");
+      main.append(w);
+      setup(w);
+    }
+  }
+  focusWin(w, push);
+  $(".win-body", w).focus({ preventScroll: true });
+  return w;
+}
+
+function drag(w, bar) {
+  bar.addEventListener("pointerdown", (e) => {
+    if (small.matches || w.classList.contains("maxed") || e.button || e.target.closest(".ctl")) return;
+    const r = w.getBoundingClientRect();
+    const dx = e.clientX - r.left, dy = e.clientY - r.top;
+    bar.setPointerCapture(e.pointerId);
+    const move = (m) => {
+      w.style.maxHeight = "";
+      w.style.height = r.height + "px";
+      w.style.left = Math.min(Math.max(m.clientX - dx, 80 - r.width), innerWidth - 80) + "px";
+      w.style.top = Math.min(Math.max(m.clientY - dy, 0), innerHeight - 90) + "px";
+    };
+    bar.addEventListener("pointermove", move);
+    const stop = () => bar.removeEventListener("pointermove", move);
+    bar.addEventListener("pointerup", stop, { once: true });
+    bar.addEventListener("pointercancel", stop, { once: true });
+  });
+}
+
+function setup(w) {
+  w.dataset.n = opened++;
+  const bar = $(".bar", w);
+  w.addEventListener("pointerdown", (e) => { if (!e.target.closest(".ctl, a")) focusWin(w); });
+  $(".min", w).addEventListener("click", () => hideWin(w));
+  $(".x", w).addEventListener("click", () => hideWin(w, true));
+  const max = () => { w.classList.toggle("maxed"); focusWin(w); };
+  $(".max", w).addEventListener("click", max);
+  bar.addEventListener("dblclick", (e) => { if (!small.matches && !e.target.closest(".ctl")) max(); });
+  drag(w, bar);
+  fill(w);
+}
+
+// ---------- What goes inside a window ----------
+function fill(w) {
+  addPrints($("#board", w), evidence);
+  addPrints($("#kitchen-board", w), kitchen);
+  $$(".thumb", w).forEach((t) => t.addEventListener("click", () => openLightbox(t.dataset.full, t.dataset.cap)));
+  $$("code.verilog", w).forEach((el) => { el.innerHTML = highlightVerilog(el.textContent); });
+  loadRepos($("#gh-list", w));
+  const puzzle = $("#puzzle-btn", w);
+  if (puzzle) puzzle.addEventListener("click", () => { $("#puzzle-answer", w).hidden = false; puzzle.hidden = true; });
+}
+
+function addPrints(el, items) {
+  if (!el) return;
+  items.forEach((item) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "polaroid";
-    btn.style.setProperty("--r", rotations[i % rotations.length] + "deg");
-    btn.setAttribute("aria-label", `${title}: ${item.cap}. Open larger photo`);
-
-    const pin = document.createElement("span");
-    pin.className = "pin";
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = title;
-    const img = document.createElement("img");
-    img.src = "/assets/img/" + item.src;
-    img.alt = item.cap;
+    btn.className = "print";
+    const img = new Image();
     img.loading = "lazy";
+    img.src = "/assets/img/" + item.src;
+    img.alt = "";
     if (item.pos) img.style.objectPosition = item.pos;
     const cap = document.createElement("span");
     cap.className = "cap";
     cap.textContent = item.cap;
-
-    btn.append(pin, img, tag, cap);
-    btn.addEventListener("click", () => openLightbox(item.src, `${title}: ${item.cap}`));
-    el.appendChild(btn);
+    btn.append(img, cap);
+    btn.addEventListener("click", () => openLightbox(item.src, item.cap));
+    el.append(btn);
   });
 }
 
-const board = document.getElementById("board");
-const kitchenBoard = document.getElementById("kitchen-board");
-if (board) buildBoard(board, evidence, "Exhibit");
-if (kitchenBoard) buildBoard(kitchenBoard, kitchen, "Sample");
-
-// ---------- Lightbox ----------
-const lightbox = document.getElementById("lightbox");
-const lbImg = document.getElementById("lightbox-img");
-const lbCap = document.getElementById("lightbox-cap");
-
+const lightbox = $("#lightbox");
 function openLightbox(src, caption) {
-  lbImg.src = "/assets/img/" + src;
-  lbImg.alt = caption;
-  lbCap.textContent = caption;
+  $("#lightbox-img").src = "/assets/img/" + src;
+  $("#lightbox-img").alt = caption;
+  $("#lightbox-cap").textContent = caption;
   lightbox.showModal();
 }
-document.querySelectorAll(".thumb").forEach((t) =>
-  t.addEventListener("click", () => openLightbox(t.dataset.full, t.dataset.cap))
-);
-lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
-lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.close(); });
+lightbox.addEventListener("click", (e) => { if (e.target === lightbox || e.target.closest(".x")) lightbox.close(); });
 
-// ---------- Old links ----------
-// The site used to be one page with #section links (e.g. /#projects/utah-arcade).
-// Send those to the real pages so old links keep working.
-const ROUTES = ["profile", "projects", "projects/utah-arcade", "projects/recon-alert", "experience",
-  "resume", "photos", "kitchen", "contact"];
-const oldRoute = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
-if (location.pathname === "/" && ROUTES.includes(oldRoute)) location.replace("/" + oldRoute + "/");
+function loadRepos(el) {
+  if (!el) return;
+  fetch("https://api.github.com/users/JUNO0304/repos?sort=updated&per_page=20")
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((repos) => {
+      // skip forks, GitHub tutorial repos, and this website itself
+      const list = repos.filter((r) => !r.fork && !r.name.startsWith("skills-") && !r.name.endsWith(".github.io")).slice(0, 6);
+      el.replaceChildren(...list.map((r) => {
+        const a = document.createElement("a");
+        a.className = "gh-card";
+        a.href = r.html_url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        const name = document.createElement("strong");
+        name.textContent = r.name;
+        const desc = document.createElement("p");
+        desc.textContent = r.description || "No description yet.";
+        const meta = document.createElement("small");
+        const updated = new Date(r.updated_at).toLocaleDateString("en-US", { year: "numeric", month: "short" });
+        meta.textContent = [r.language, "updated " + updated].filter(Boolean).join(", ");
+        a.append(name, desc, meta);
+        return a;
+      }));
+      if (!list.length) el.innerHTML = '<p class="muted">No public repositories yet.</p>';
+    })
+    .catch(() => { el.innerHTML = '<p class="muted">GitHub didn\'t answer. The button below still works.</p>'; });
+}
 
 // ---------- Verilog syntax highlighting ----------
 const VERILOG_KEYWORDS = new Set(("module endmodule input output inout wire reg integer parameter localparam " +
@@ -107,39 +238,74 @@ function highlightVerilog(code) {
   }
   return out + escapeHtml(code.slice(last));
 }
-document.querySelectorAll("code.verilog").forEach((el) => { el.innerHTML = highlightVerilog(el.textContent); });
+// ---------- Links open windows ----------
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href]");
+  if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.button || a.target || a.hasAttribute("download")) return;
+  const path = a.getAttribute("href");
+  if (!ROUTES.has(path)) return;
+  e.preventDefault();
+  toggleMenu(false);
+  openPath(path);
+});
+addEventListener("popstate", () => { if (ROUTES.has(location.pathname)) openPath(location.pathname, { push: false }); });
+
+// ---------- Menu, wallpaper, clocks ----------
+const menu = $("#menu"), start = $("#start");
+function toggleMenu(on = menu.hidden) {
+  menu.hidden = !on;
+  start.setAttribute("aria-expanded", String(on));
+}
+start.addEventListener("click", () => { toggleMenu(); if (!menu.hidden) $("a", menu).focus(); });
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#menu, #start")) toggleMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { toggleMenu(false); start.focus(); } });
+
+$("#sky").addEventListener("click", () => {
+  const order = ["day", "dusk", "night"];
+  const next = order[(order.indexOf(document.documentElement.dataset.sky) + 1) % 3];
+  document.documentElement.dataset.sky = next;
+  try { localStorage.setItem("sky", next); } catch (e) { /* private mode */ }
+});
+
+function tick() {
+  const now = new Date();
+  const t = (tz) => now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz });
+  $$("[data-tz]").forEach((el) => { el.textContent = t(el.dataset.tz); });
+  $("#tray-clock").textContent = t();
+}
+tick();
+setInterval(tick, 10000);
+
+const pick = evidence[Math.floor(Math.random() * evidence.length)];
+$("#roll-img").src = "/assets/img/" + pick.src;
+$("#roll-cap").textContent = pick.cap;
+$("#roll").hidden = false;
 
 // ---------- Search ----------
 // search-index.json is written by tools/build.py and covers every page.
-const searchInput = document.getElementById("search-input");
-const resultsEl = document.getElementById("search-results");
-const BLOCKS = "h1, h2, h3, h4, p, li, dd, dt, td, th, figcaption, .cap, .code-name, pre code, .index-card, .resume-row";
+const searchInput = $("#search-input");
+const resultsEl = $("#search-results");
+const BLOCKS = "h1, h2, h3, h4, p, li, dd, dt, td, th, figcaption, .cap, .code-name, pre code, .resume-row";
+const DOOR = "585579aed1c5241bcec5569704f0863f09f42a230a3329daf11e8314025a0e28";
 let index = [];
 let indexLoad = null;
 let active = -1;
 
 function loadIndex() {
-  if (!indexLoad) {
-    indexLoad = fetch("/search-index.json")
-      .then((r) => (r.ok ? r.json() : []))
-      .then((entries) => { index = entries; })
-      .catch(() => {});
-  }
+  indexLoad = indexLoad || fetch("/search-index.json")
+    .then((r) => (r.ok ? r.json() : []))
+    .then((entries) => {
+      const caps = (items, u, l) => items.map((i) => ({ u, l, t: i.cap, h: 0 }));
+      index = [...entries, ...caps(evidence, "/photos/", "Photos"), ...caps(kitchen, "/kitchen/", "Kitchen")];
+    })
+    .catch(() => {});
   return indexLoad;
 }
 
-const normalize = (t) => t.replace(/\s+/g, " ").trim();
-
-function findOnPage(text) {
-  return [...document.querySelectorAll("main " + BLOCKS.split(", ").join(", main "))]
-    .find((el) => normalize(el.textContent) === text);
-}
-
-function flash(el, behavior = "smooth") {
-  el.scrollIntoView({ behavior, block: "center" });
-  el.classList.remove("flash");
-  void el.offsetWidth;
-  el.classList.add("flash");
+async function isDoor(q) {
+  if (!/^\d{4}$/.test(q) || !window.crypto || !crypto.subtle) return false;
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(q)));
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("") === DOOR;
 }
 
 function snippet(text, q) {
@@ -151,37 +317,34 @@ function snippet(text, q) {
   return `${escapeHtml(pre)}<mark>${escapeHtml(text.slice(i, i + q.length))}</mark>${escapeHtml(post)}`;
 }
 
-function runSearch() {
+async function runSearch() {
   const q = searchInput.value.trim().toLowerCase();
-  resultsEl.innerHTML = "";
+  const door = await isDoor(q);
+  if (q !== searchInput.value.trim().toLowerCase()) return; // typed on while we were checking
+  resultsEl.replaceChildren();
   active = -1;
   if (q.length < 2) return closeResults();
 
   const seen = new Set();
-  const hits = index
+  const hits = door ? [{ u: "/aurora/", l: "\u2726", t: "A light in the snow", away: true }] : index
     .filter((e) => e.t.toLowerCase().includes(q))
     .sort((a, b) => b.h - a.h)
     .filter((e) => {
       const key = e.u + "|" + e.t.slice(0, 60);
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
+      return !seen.has(key) && seen.add(key);
     })
     .slice(0, 8);
 
-  if (!hits.length) {
-    resultsEl.innerHTML = `<li class="empty">No clues found for “${escapeHtml(q)}”</li>`;
-  } else {
-    hits.forEach((hit, i) => {
-      const li = document.createElement("li");
-      li.setAttribute("role", "option");
-      li.id = "sr-" + i;
-      li.innerHTML = `<span class="sr-view">${escapeHtml(hit.l)}</span><span class="sr-text">${snippet(hit.t, q)}</span>`;
-      li.addEventListener("mousedown", (e) => { e.preventDefault(); goTo(hit); });
-      li._hit = hit;
-      resultsEl.appendChild(li);
-    });
-  }
+  if (!hits.length) resultsEl.innerHTML = `<li class="empty">Nothing here matches “${escapeHtml(q)}”</li>`;
+  hits.forEach((hit, i) => {
+    const li = document.createElement("li");
+    li.setAttribute("role", "option");
+    li.id = "sr-" + i;
+    li.innerHTML = `<span class="sr-view">${escapeHtml(hit.l)}</span>${hit.away ? escapeHtml(hit.t) : snippet(hit.t, q)}`;
+    li.addEventListener("mousedown", (e) => { e.preventDefault(); goTo(hit); });
+    li._hit = hit;
+    resultsEl.append(li);
+  });
   resultsEl.hidden = false;
   searchInput.setAttribute("aria-expanded", "true");
 }
@@ -192,31 +355,23 @@ function closeResults() {
   searchInput.removeAttribute("aria-activedescendant");
 }
 
-function goTo(hit) {
+async function goTo(hit) {
   closeResults();
+  searchInput.value = "";
   searchInput.blur();
-  if (hit.u === location.pathname) {
-    const el = findOnPage(hit.t);
-    if (el) flash(el);
-  } else {
-    sessionStorage.setItem("find", hit.t);
-    location.href = hit.u;
-  }
-}
-
-// arriving from a search result on another page
-const pending = sessionStorage.getItem("find");
-if (pending) {
-  sessionStorage.removeItem("find");
-  const el = findOnPage(pending);
-  if (el) {
-    if (document.readyState === "complete") flash(el, "instant");
-    else window.addEventListener("load", () => flash(el, "instant"), { once: true });
-  }
+  if (hit.away) { location.href = hit.u; return; }
+  const w = await openPath(hit.u);
+  if (!w) return;
+  const el = $$(BLOCKS, $(".win-body", w)).find((x) => x.textContent.replace(/\s+/g, " ").trim() === hit.t);
+  if (!el) return;
+  el.scrollIntoView({ block: "center" });
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
 }
 
 function setActive(i) {
-  const items = [...resultsEl.querySelectorAll("li[role=option]")];
+  const items = $$("li[role=option]", resultsEl);
   if (!items.length) return;
   active = (i + items.length) % items.length;
   items.forEach((el, j) => el.classList.toggle("active", j === active));
@@ -225,62 +380,26 @@ function setActive(i) {
 }
 
 searchInput.addEventListener("input", () => loadIndex().then(runSearch));
-searchInput.addEventListener("focus", () => loadIndex().then(() => { if (searchInput.value.trim().length >= 2) runSearch(); }));
+searchInput.addEventListener("focus", loadIndex);
 searchInput.addEventListener("blur", () => setTimeout(closeResults, 100));
 searchInput.addEventListener("keydown", (e) => {
-  const items = resultsEl.querySelectorAll("li[role=option]");
   if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
   else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
   else if (e.key === "Enter") {
-    const pick = items[active >= 0 ? active : 0];
-    if (pick) { e.preventDefault(); goTo(pick._hit); }
+    e.preventDefault();
+    const ready = resultsEl.hidden ? loadIndex().then(runSearch) : Promise.resolve();
+    ready.then(() => {
+      const pick = $$("li[role=option]", resultsEl)[Math.max(active, 0)];
+      if (pick) goTo(pick._hit);
+    });
   } else if (e.key === "Escape") { searchInput.value = ""; closeResults(); searchInput.blur(); }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "/" && document.activeElement !== searchInput && !/input|textarea/i.test(document.activeElement.tagName)) {
-    e.preventDefault();
-    searchInput.focus();
-  }
+  if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); searchInput.focus(); }
 });
 
-// ---------- GitHub repos (Projects page) ----------
-const ghList = document.getElementById("gh-list");
-if (ghList) fetch("https://api.github.com/users/JUNO0304/repos?sort=updated&per_page=20")
-  .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-  .then((repos) => {
-    // skip forks, GitHub tutorial repos, and this website itself
-    const shown = repos.filter((r) => !r.fork && !r.name.startsWith("skills-") && !r.name.endsWith(".github.io")).slice(0, 6);
-    ghList.textContent = "";
-    if (!shown.length) {
-      ghList.innerHTML = '<p class="muted">No public records yet.</p>';
-      return;
-    }
-    shown.forEach((r) => {
-      const a = document.createElement("a");
-      a.className = "gh-card";
-      a.href = r.html_url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      const name = document.createElement("strong");
-      name.textContent = r.name;
-      const desc = document.createElement("p");
-      desc.textContent = r.description || "No description on file.";
-      const meta = document.createElement("small");
-      const updated = new Date(r.updated_at).toLocaleDateString("en-US", { year: "numeric", month: "short" });
-      meta.textContent = [r.language, "updated " + updated].filter(Boolean).join(" · ");
-      a.append(name, desc, meta);
-      ghList.appendChild(a);
-    });
-  })
-  .catch(() => {
-    ghList.innerHTML = '<p class="muted">Records are sealed for now. See them on GitHub.</p>';
-  });
-
-// ---------- Puzzle (Contact page) ----------
-const puzzleBtn = document.getElementById("puzzle-btn");
-if (puzzleBtn) puzzleBtn.addEventListener("click", (e) => {
-  document.getElementById("puzzle-answer").hidden = false;
-  e.currentTarget.hidden = true;
-});
-
-document.getElementById("year").textContent = new Date().getFullYear();
+// ---------- Start ----------
+const first = $(".win", main);
+first.dataset.title = document.title;
+setup(first);
+focusWin(first);

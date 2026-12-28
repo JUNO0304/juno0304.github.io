@@ -3,18 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Junho Yun | Computer Engineering Student at the University of Utah</title>
-  <meta name="description" content="Junho Yun is a computer engineering student at the University of Utah. Projects like Utah Arcade (an FPGA-driven arcade machine), experience, photos, and a few things he cooks.">
   <meta name="author" content="Junho Yun">
   <meta name="google-site-verification" content="qt5jPiEFRvUnW4KHE2bGCndz8oDR-kxGwoo-NboO-6Q">
-  <link rel="canonical" href="https://juno0304.github.io/">
-
-  <meta property="og:type" content="profile">
-  <meta property="og:title" content="Junho Yun | Case File #0304">
-  <meta property="og:description" content="Computer engineering student at the University of Utah. Builds FPGA arcade machines, cooks for friends.">
-  <meta property="og:url" content="https://juno0304.github.io/">
-  <meta property="og:image" content="https://juno0304.github.io/assets/img/portrait.jpg">
-  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#2a2048">
 
   <script type="application/ld+json">
   {
@@ -32,248 +23,213 @@
   }
   </script>
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%23e8d5a8'/><circle cx='27' cy='27' r='13' fill='none' stroke='%232a2118' stroke-width='5'/><line x1='37' y1='37' x2='52' y2='52' stroke='%23b03a2e' stroke-width='7' stroke-linecap='round'/></svg>">
+  <link rel="icon" type="image/png" href="assets/desk/i-home.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // pick the wallpaper before anything is drawn: visitor's own time of day, unless they chose one
+    (function () {
+      var t; try { t = localStorage.getItem("sky"); } catch (e) {}
+      var h = new Date().getHours();
+      document.documentElement.dataset.sky = t || (h >= 7 && h < 16 ? "day" : h >= 5 && h < 20 ? "dusk" : "night");
+      document.documentElement.classList.add("js");
+    })();
+  </script>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-row">
-    <a class="brand" href="#home">JY<span>/ case #0304</span></a>
-    <div class="search" role="search">
-      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
-      <input id="search-input" type="search" placeholder="Search the files" autocomplete="off"
-             aria-label="Search the site" aria-controls="search-results" aria-expanded="false">
-      <kbd class="search-key" aria-hidden="true">/</kbd>
-      <ul id="search-results" class="search-results" role="listbox" hidden></ul>
-    </div>
-  </div>
-  <nav class="tabs" aria-label="Sections">
-    <a href="#home" data-tab="home">Home</a>
-    <a href="#profile" data-tab="profile">Profile</a>
-    <a href="#projects" data-tab="projects">Projects</a>
-    <a href="#experience" data-tab="experience">Experience</a>
-    <a href="#resume" data-tab="resume">Resume</a>
-    <a href="#photos" data-tab="photos">Photos</a>
-    <a href="#kitchen" data-tab="kitchen">Kitchen</a>
-    <a href="#contact" data-tab="contact">Contact</a>
-  </nav>
-</header>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ======================= WALLPAPER (things on the roof are links) ======================= -->
+<div class="scene" id="scene">
+  <a class="spot" style="--x:470;--y:232;--w:52;--h:93" href="#projects/utah-arcade" data-tip="Play with Utah Arcade" tabindex="-1" aria-hidden="true"></a>
+  <a class="spot" style="--x:330;--y:263;--w:107;--h:70" href="#projects/recon-alert" data-tip="See the alarm circuit" tabindex="-1" aria-hidden="true"></a>
+  <a class="spot" style="--x:204;--y:266;--w:78;--h:68" href="#kitchen" data-tip="What's cooking?" tabindex="-1" aria-hidden="true"></a>
+  <a class="spot" style="--x:134;--y:262;--w:32;--h:72" href="#photos" data-tip="Look at the photos" tabindex="-1" aria-hidden="true"></a>
+  <a class="spot" style="--x:543;--y:270;--w:34;--h:64" href="#contact" data-tip="Send me a letter" tabindex="-1" aria-hidden="true"></a>
+  <i class="steam" style="--x:222;--y:262"></i><i class="steam" style="--x:228;--y:262;--d:.9s"></i><i class="steam" style="--x:234;--y:262;--d:1.7s"></i>
+  <i class="led" style="--x:410;--y:280"></i>
+</div>
+
+<!-- ======================= DESKTOP ======================= -->
+<nav class="icons" aria-label="Sections">
+    <a class="icon" href="#home"><img src="assets/desk/i-home.png" alt="" width="48" height="48"><span>Welcome</span></a>
+    <a class="icon" href="#profile"><img src="assets/desk/i-profile.png" alt="" width="48" height="48"><span>About me</span></a>
+    <a class="icon" href="#projects"><img src="assets/desk/i-projects.png" alt="" width="48" height="48"><span>Projects</span></a>
+    <a class="icon" href="#experience"><img src="assets/desk/i-experience.png" alt="" width="48" height="48"><span>Experience</span></a>
+    <a class="icon" href="#resume"><img src="assets/desk/i-resume.png" alt="" width="48" height="48"><span>Resume</span></a>
+    <a class="icon" href="#photos"><img src="assets/desk/i-photos.png" alt="" width="48" height="48"><span>Photos</span></a>
+    <a class="icon" href="#kitchen"><img src="assets/desk/i-kitchen.png" alt="" width="48" height="48"><span>Kitchen</span></a>
+    <a class="icon" href="#contact"><img src="assets/desk/i-contact.png" alt="" width="48" height="48"><span>Contact</span></a>
+</nav>
 
 <main id="main">
+  <!-- windows -->
+</main>
 
-  <!-- ======================= HOME ======================= -->
-  <section class="view" data-view="home" data-label="Home">
-    <div class="hero">
-      <div class="folder">
-        <div class="folder-tab">Case file No. 0304</div>
-        <div class="folder-body">
-          <div class="hero-evidence">
-            <figure class="mugshot">
-              <span class="clip" aria-hidden="true"></span>
-              <img src="assets/img/portrait.jpg" alt="Portrait of Junho Yun" width="413" height="531">
-              <figcaption>Subject photo</figcaption>
-            </figure>
-            <figure class="qr-shot">
-              <span class="tape" aria-hidden="true"></span>
-              <img src="assets/img/qr-juno0304.svg" alt="QR code linking to juno0304.github.io" width="240" height="240">
-              <figcaption>Scan to open this file<br><a href="assets/img/qr-juno0304.png" download="Junho_Yun_website_QR.png">Download QR</a></figcaption>
-            </figure>
-          </div>
+<aside class="widgets" aria-label="Widgets">
+  <section class="widget">
+    <h2><img src="assets/desk/i-clock.png" alt="" width="18" height="18">My two time zones</h2>
+    <dl class="clocks">
+      <div><dt>Salt Lake City</dt><dd data-tz="America/Denver">--:--</dd></div>
+      <div><dt>Incheon</dt><dd data-tz="Asia/Seoul">--:--</dd></div>
+    </dl>
+  </section>
+  <section class="widget">
+    <h2><img src="assets/desk/i-experience.png" alt="" width="18" height="18">Right now</h2>
+    <ul class="now">
+      <li><a href="#experience"><strong>Lab Assistant</strong> CS 1400 &amp; CS 1410</a></li>
+      <li><a href="#resume"><strong>B.S. in ECE</strong> expected Spring 2028</a></li>
+      <li><a href="#contact"><strong>Looking for</strong> hardware &amp; embedded internships</a></li>
+    </ul>
+  </section>
+  <section class="widget" id="roll" hidden>
+    <h2><img src="assets/desk/i-photos.png" alt="" width="18" height="18">Photo roll</h2>
+    <a href="#photos"><img id="roll-img" alt=""><span id="roll-cap"></span></a>
+  </section>
+</aside>
 
-          <div class="dossier">
-            <p class="kicker">Confidential &middot; personnel dossier</p>
-            <h1>Junho Yun</h1>
-            <p class="pitch">Computer engineering student who builds digital hardware: FPGA systems in Verilog, analog sensing circuits, and the software that talks to them.</p>
-            <p class="seeking"><span>Seeking</span> Hardware and embedded systems internships &amp; undergraduate research</p>
-            <dl class="fields">
-              <div><dt>Occupation</dt><dd>Computer engineering student</dd></div>
-              <div><dt>Last seen</dt><dd>University of Utah: Salt Lake City &amp; Asia Campus</dd></div>
-              <div><dt>Specialty</dt><dd>FPGAs, circuits, and making hardware talk to software</dd></div>
-              <div><dt>Known for</dt><dd>Building an arcade machine &amp; cooking for friends</dd></div>
-            </dl>
-            <p class="scribble">Engineer by training. Cook by choice.</p>
-            <div class="actions">
-              <a class="btn" href="#projects">Open the case files</a>
-              <a class="btn btn-ghost" href="#contact">Contact the subject</a>
-            </div>
-          </div>
+<!-- ======================= TASKBAR ======================= -->
+<footer class="taskbar">
+  <button class="start" id="start" type="button" aria-expanded="false" aria-controls="menu"><img src="assets/desk/i-home.png" alt="" width="24" height="24">Junho</button>
+  <div class="tasks" id="tasks"></div>
+  <div class="search" role="search">
+    <input id="search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search the site" aria-controls="search-results" aria-expanded="false">
+    <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+  </div>
+  <button class="tray" id="sky" type="button" title="Change the time of day" aria-label="Change the time of day"><img src="assets/desk/i-sky.png" alt="" width="24" height="24"></button>
+  <span class="tray-clock" id="tray-clock" aria-hidden="true"></span>
+</footer>
 
-          <div class="stamp" aria-hidden="true">Open to<br>opportunities</div>
+<nav class="menu" id="menu" aria-label="Menu" hidden>
+  <ul>
+      <li><a href="#home"><img src="assets/desk/i-home.png" alt="" width="24" height="24">Welcome</a></li>
+      <li><a href="#profile"><img src="assets/desk/i-profile.png" alt="" width="24" height="24">About me</a></li>
+      <li><a href="#projects"><img src="assets/desk/i-projects.png" alt="" width="24" height="24">Projects</a></li>
+      <li class=sub><a href="#projects/utah-arcade"><img src="assets/desk/i-arcade.png" alt="" width="24" height="24">Utah Arcade</a></li>
+      <li class=sub><a href="#projects/recon-alert"><img src="assets/desk/i-recon.png" alt="" width="24" height="24">Recon Alert System</a></li>
+      <li><a href="#experience"><img src="assets/desk/i-experience.png" alt="" width="24" height="24">Experience</a></li>
+      <li><a href="#resume"><img src="assets/desk/i-resume.png" alt="" width="24" height="24">Resume</a></li>
+      <li><a href="#photos"><img src="assets/desk/i-photos.png" alt="" width="24" height="24">Photos</a></li>
+      <li><a href="#kitchen"><img src="assets/desk/i-kitchen.png" alt="" width="24" height="24">Kitchen</a></li>
+      <li><a href="#contact"><img src="assets/desk/i-contact.png" alt="" width="24" height="24">Contact</a></li>
+  </ul>
+  <p>
+    <a href="https://www.linkedin.com/in/junho-yun-ba56b541a" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/JUNO0304" target="_blank" rel="noopener">GitHub</a>
+  </p>
+</nav>
+
+<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+  <div class="bar"><span id="lightbox-cap"></span><button class="ctl x" type="button" aria-label="Close"></button></div>
+  <img id="lightbox-img" alt="">
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+<!-- =====================================================================
+     PAGES. tools/build.py puts each section below in its own window and page.
+     ===================================================================== -->
+
+  <section class="view" data-view="home" data-label="Welcome" data-icon="home">
+    <div class="hello">
+      <div class="hello-pics">
+        <figure class="mug"><img src="assets/img/portrait.jpg" alt="Portrait of Junho Yun" width="413" height="531"></figure>
+        <figure class="qr">
+          <img src="assets/img/qr-juno0304.svg" alt="QR code linking to juno0304.github.io" width="240" height="240">
+          <figcaption>Scan to take this site with you. <a href="assets/img/qr-juno0304.png" download="Junho_Yun_website_QR.png">Download QR</a></figcaption>
+        </figure>
+      </div>
+      <div class="hello-text">
+        <h1>Hi, I'm Junho Yun</h1>
+        <p class="pitch">I'm a computer engineering student at the University of Utah who builds digital hardware: FPGA systems in Verilog, analog sensing circuits, and the software that talks to them.</p>
+        <p class="seeking"><strong>Looking for</strong> hardware and embedded systems internships &amp; undergraduate research</p>
+        <div class="actions">
+          <a class="btn" href="#projects">See my projects</a>
+          <a class="btn alt" href="#resume">Resume</a>
+          <a class="btn alt" href="#contact">Contact</a>
         </div>
       </div>
     </div>
 
-    <h2 class="section-title small"><span>Featured</span> Lead cases</h2>
+    <h2 class="rule">Two things I built</h2>
     <div class="featured">
       <a class="feature-card" href="#projects/utah-arcade">
         <img src="assets/img/arcade-trailer-poster.jpg" alt="Utah Arcade title screen" loading="lazy">
-        <div class="feature-body">
-          <p class="case-course">ECE 3700 &middot; Digital System Design</p>
-          <h3>Utah Arcade</h3>
-          <p>A two-game arcade machine driven by an FPGA. I wrote the fighting game and all of the Verilog.</p>
-          <ul class="tags"><li>Verilog</li><li>FPGA</li><li>UART</li><li>Python</li></ul>
-        </div>
+        <h3>Utah Arcade</h3>
+        <p>A two-game arcade machine driven by an FPGA. I wrote the fighting game and all of the Verilog.</p>
       </a>
       <a class="feature-card" href="#projects/recon-alert">
         <img src="assets/img/recon-test-3.webp" alt="Recon Alert System breadboard with the alert LED lit" loading="lazy">
-        <div class="feature-body">
-          <p class="case-course">ECE 2280 / 2285 &middot; Final project</p>
-          <h3>Recon Alert System</h3>
-          <p>An analog alarm that detects shade, body heat, or sound and lights an LED when any of them trips.</p>
+        <h3>Recon Alert System</h3>
+        <p>An analog alarm that detects shade, body heat, or sound and lights an LED when any of them trips.</p>
+      </a>
+    </div>
+    <p class="hint">Everything on the rooftop behind this window is clickable, too.</p>
+  </section>
+
+  <section class="view" data-view="profile" data-label="About me" data-icon="profile">
+    <h1 class="page-title">About me</h1>
+    <div class="about">
+      <div>
+        <p>I'm a computer engineering student at the University of Utah. I like figuring out how things work, then building them. Most days you'll find me somewhere between a breadboard, an FPGA, and a half-finished lab report.</p>
+        <p>Off the clock, I cook. A lot. The kitchen is my second lab: follow the recipe once, then start running experiments.</p>
+        <p>I also enjoy a good mystery now and then.</p>
+        <p>Before engineering school, I served in a reconnaissance battalion of the Republic of Korea Army, where I learned to stay calm, pay attention to detail, and keep moving.</p>
+      </div>
+      <dl class="specs">
+        <div><dt>Major</dt><dd>Computer Engineering</dd></div>
+        <div><dt>School</dt><dd>University of Utah: Salt Lake City &amp; Asia Campus</dd></div>
+        <div><dt>Languages</dt><dd>Korean, English</dd></div>
+        <div><dt>Before this</dt><dd>ROK Army recon</dd></div>
+        <div><dt>Free time</dt><dd>New recipes, working out, running, hiking, mystery stories, hardware that blinks</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="view" data-view="projects" data-label="Projects" data-icon="projects">
+    <h1 class="page-title">Projects</h1>
+    <div class="folder-list">
+      <a class="folder-row" href="#projects/utah-arcade">
+        <img src="assets/img/arcade-trailer-poster.jpg" alt="Utah Arcade title screen" loading="lazy">
+        <div>
+          <h2>Utah Arcade</h2>
+          <p class="meta">ECE 3700, Digital System Design. Fall 2026</p>
+          <p>A two-game arcade machine with a real joystick, driven by an FPGA. I wrote the fighting game and all of the Verilog.</p>
+          <ul class="tags"><li>Verilog</li><li>FPGA</li><li>UART</li><li>Python</li><li>3D printing</li></ul>
+        </div>
+      </a>
+      <a class="folder-row" href="#projects/recon-alert">
+        <img src="assets/img/recon-test-3.webp" alt="Recon Alert System breadboard with the alert LED lit" loading="lazy">
+        <div>
+          <h2>Recon Alert System</h2>
+          <p class="meta">ECE 2280 / 2285, final project. Spring 2026</p>
+          <p>An analog alarm inspired by my army recon days: it detects shade, body heat, or sound, and lights an LED when any of them trips.</p>
           <ul class="tags"><li>LTspice</li><li>BJTs</li><li>Op-amp</li><li>NAND logic</li></ul>
         </div>
       </a>
     </div>
-
-    <h2 class="section-title small"><span>Index</span> What's in the file</h2>
-    <div class="index-grid">
-      <a class="index-card" href="#projects">
-        <span class="index-num">01</span>
-        <strong>Projects</strong>
-        <span>Utah Arcade, an FPGA-driven two-game arcade machine, and the Recon Alert System, a three-sensor alarm circuit.</span>
-      </a>
-      <a class="index-card" href="#experience">
-        <span class="index-num">02</span>
-        <strong>Experience</strong>
-        <span>Lab assisting, peer advising, a hackathon, and ROK Army reconnaissance.</span>
-      </a>
-      <a class="index-card" href="#profile">
-        <span class="index-num">03</span>
-        <strong>Profile</strong>
-        <span>Who the subject is when he's not debugging.</span>
-      </a>
-      <a class="index-card" href="#resume">
-        <span class="index-num">04</span>
-        <strong>Resume</strong>
-        <span>The formal one-pager, with a PDF to download.</span>
-      </a>
-      <a class="index-card" href="#photos">
-        <span class="index-num">05</span>
-        <strong>Photos</strong>
-        <span>Evidence collected in the field: campus, hikes, goats.</span>
-      </a>
-      <a class="index-card" href="#kitchen">
-        <span class="index-num">06</span>
-        <strong>Kitchen</strong>
-        <span>Things he cooked. All of them were eaten.</span>
-      </a>
-      <a class="index-card" href="#contact">
-        <span class="index-num">07</span>
-        <strong>Contact</strong>
-        <span>Email, LinkedIn, and GitHub.</span>
-      </a>
-    </div>
+    <h2 class="rule">More on GitHub</h2>
+    <div class="gh-list" id="gh-list"><p class="muted">Loading repositories&hellip;</p></div>
+    <a class="btn alt" href="https://github.com/JUNO0304" target="_blank" rel="noopener">See all on GitHub</a>
   </section>
 
-  <!-- ======================= PROFILE ======================= -->
-  <section class="view" data-view="profile" data-label="Profile" hidden>
-    <h2 class="section-title"><span>Exhibit 01</span> Subject profile</h2>
-    <div class="profile-grid">
-      <article class="paper report">
-        <p class="report-head">Investigator's report</p>
-        <p>
-          The subject is a computer engineering student at the University of Utah who likes
-          figuring out how things work, then building them. Most days he can be found somewhere
-          between a breadboard, an FPGA, and a half-finished lab report.
-        </p>
-        <p>
-          Off the clock, he cooks. A lot. The kitchen is his second lab: follow the recipe once,
-          then start running experiments.
-        </p>
-        <p>
-          He also enjoys a good mystery now and then. <em>Detective Conan</em> and
-          <em>Professor Layton</em> were childhood favorites, which may explain the look of this file.
-        </p>
-        <p>
-          Before engineering school, he served in a reconnaissance battalion of the Republic of
-          Korea Army, where he learned to stay calm, pay attention to detail, and keep moving.
-        </p>
-        <p class="signature">&mdash; filed by the investigator</p>
-      </article>
+  <section class="view" data-view="projects/utah-arcade" data-label="Utah Arcade" data-icon="arcade">
+    <a class="back-link" href="#projects">&larr; All projects</a>
 
-      <aside class="notes">
-        <div class="sticky sticky-yellow">
-          <p class="sticky-title">Known interests</p>
-          <ul>
-            <li>Cooking &amp; trying new recipes</li>
-            <li>Working out, running, hiking</li>
-            <li>A good mystery story</li>
-            <li>Hardware that blinks</li>
-          </ul>
-        </div>
-        <div class="sticky sticky-blue">
-          <p class="sticky-title">Quick facts</p>
-          <ul>
-            <li>Major: Computer Engineering</li>
-            <li>School: University of Utah</li>
-            <li>Languages: Korean, English</li>
-            <li>Ex-ROK Army recon</li>
-          </ul>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <!-- ======================= PROJECTS (list) ======================= -->
-  <section class="view" data-view="projects" data-label="Projects" hidden>
-    <h2 class="section-title"><span>Exhibit 02</span> Case files</h2>
-    <p class="section-sub">Projects the subject has worked on. Open a file for the full story.</p>
-
-    <div class="case-list">
-      <a class="case-card" href="#projects/utah-arcade">
-        <div class="case-tab">Case ECE&nbsp;3700</div>
-        <div class="case-card-body">
-          <img src="assets/img/arcade-trailer-poster.jpg" alt="Utah Arcade title screen" loading="lazy">
-          <div>
-            <p class="case-course">ECE 3700 &middot; Digital System Design &middot; Fall 2026</p>
-            <h3>Utah Arcade</h3>
-            <p>A two-game arcade machine with a real joystick, driven by an FPGA. I wrote the fighting game and all of the Verilog.</p>
-            <ul class="tags"><li>Verilog</li><li>FPGA</li><li>UART</li><li>Python</li><li>3D printing</li></ul>
-            <span class="open-link">Open case file &rarr;</span>
-          </div>
-        </div>
-      </a>
-
-      <a class="case-card" href="#projects/recon-alert">
-        <div class="case-tab">Case ECE&nbsp;2280</div>
-        <div class="case-card-body">
-          <img src="assets/img/recon-test-3.webp" alt="Recon Alert System breadboard with the alert LED lit" loading="lazy" class="tall">
-          <div>
-            <p class="case-course">ECE 2280 / 2285 &middot; Final project &middot; Spring 2026</p>
-            <h3>Recon Alert System</h3>
-            <p>An analog alarm inspired by my army recon days: it detects shade, body heat, or sound, and lights an LED when any of them trips.</p>
-            <ul class="tags"><li>LTspice</li><li>BJTs</li><li>Op-amp</li><li>NAND logic</li></ul>
-            <span class="open-link">Open case file &rarr;</span>
-          </div>
-        </div>
-      </a>
-    </div>
-
-    <div class="gh">
-      <h3 class="gh-title">Additional records on GitHub</h3>
-      <div class="gh-list" id="gh-list"><p class="muted">Pulling records from GitHub&hellip;</p></div>
-      <a class="btn btn-ghost btn-light" href="https://github.com/JUNO0304" target="_blank" rel="noopener">See all on GitHub</a>
-    </div>
-  </section>
-
-  <!-- ======================= PROJECT: UTAH ARCADE ======================= -->
-  <section class="view" data-view="projects/utah-arcade" data-label="Utah Arcade" data-parent="projects" hidden>
-    <a class="back-link" href="#projects">&larr; All case files</a>
-
-    <div class="paper detail">
+    <div class="detail">
       <header class="detail-head">
-        <p class="report-head">Case ECE 3700 &middot; Final project &middot; Fall 2026</p>
-        <h2>Utah Arcade</h2>
+        <p class="kicker">ECE 3700 &middot; Final project &middot; Fall 2026</p>
+        <h1>Utah Arcade</h1>
         <p class="lede">
           A two-game arcade machine with a real joystick and arcade buttons, driven by an Intel
           MAX&nbsp;10 FPGA. Pick a game from the Utah Arcade menu: <strong>Utah Street Fight</strong>,
           a fighting game starring our ECE professors and classmates, or <strong>Circuit Blocks</strong>, a falling-block puzzle game where you collect parts and light up an LED.
         </p>
-        <span class="case-stamp big">Case closed</span>
       </header>
 
       <video class="case-video" controls preload="none" playsinline
@@ -551,7 +507,7 @@ if (p1_hit)
       <div class="fighter">
         <img src="assets/img/arcade-junho-sprite.webp" alt="Pixel-art sprite of Junho's character in a fighting stance" loading="lazy">
         <div>
-          <p class="report-head">Fighter profile: Junho</p>
+          <p class="kicker">Fighter profile: Junho</p>
           <p>Yes, I put myself in the game. My weapon of choice is a large water bottle.</p>
           <table class="moves">
             <tbody>
@@ -584,19 +540,17 @@ if (p1_hit)
     </div>
   </section>
 
-  <!-- ======================= PROJECT: RECON ALERT SYSTEM ======================= -->
-  <section class="view" data-view="projects/recon-alert" data-label="Recon Alert System" data-parent="projects" hidden>
-    <a class="back-link" href="#projects">&larr; All case files</a>
-    <div class="paper detail">
+  <section class="view" data-view="projects/recon-alert" data-label="Recon Alert System" data-icon="recon">
+    <a class="back-link" href="#projects">&larr; All projects</a>
+    <div class="detail">
       <header class="detail-head">
-        <p class="report-head">Case ECE 2280 / 2285 &middot; Final project &middot; Spring 2026</p>
-        <h2>Recon Alert System</h2>
+        <p class="kicker">ECE 2280 / 2285 &middot; Final project &middot; Spring 2026</p>
+        <h1>Recon Alert System</h1>
         <p class="lede">
           An analog alarm circuit that watches an area three ways: it notices a <strong>shadow</strong>,
           feels <strong>body heat</strong>, and hears <strong>sound</strong>. If any one of them trips,
           an LED lights up as the alert.
         </p>
-        <span class="case-stamp big">Case closed</span>
       </header>
 
       <div class="stats">
@@ -631,7 +585,7 @@ if (p1_hit)
             <li><strong>Sound</strong>: an electret microphone picks up a noise</li>
           </ul>
           <p>Each sensor has its own branch. The three branches meet at a NAND-gate OR, so any single trigger turns the LED on.</p>
-          <p class="report-head small-head">Parts (all from the lab kit)</p>
+          <p class="kicker small-head">Parts (all from the lab kit)</p>
           <ul class="facts compact">
             <li>LDR, thermistor, electret microphone</li>
             <li>3 &times; 2N3904 NPN BJT</li>
@@ -776,10 +730,9 @@ if (p1_hit)
     </div>
   </section>
 
-  <!-- ======================= EXPERIENCE ======================= -->
-  <section class="view" data-view="experience" data-label="Experience" hidden>
-    <h2 class="section-title"><span>Exhibit 03</span> Service record</h2>
-    <div class="paper record">
+  <section class="view" data-view="experience" data-label="Experience" data-icon="experience">
+    <h1 class="page-title">Experience</h1>
+    <div class="record">
       <ol class="timeline">
         <li>
           <p class="when">Fall 2026 &ndash; Present</p>
@@ -856,18 +809,15 @@ if (p1_hit)
     </div>
   </section>
 
-  <!-- ======================= RESUME ======================= -->
-  <section class="view" data-view="resume" data-label="Resume" hidden>
-    <h2 class="section-title"><span>Exhibit 04</span> The official record</h2>
-    <p class="section-sub">The formal version, for when a case file is a little too casual.</p>
-    <div class="paper resume">
+  <section class="view" data-view="resume" data-label="Resume" data-icon="resume">
+    <div class="resume">
       <div class="resume-actions">
         <a class="btn" href="assets/docs/Junho_Yun_Resume.pdf" download>Download PDF</a>
         <a class="btn btn-ghost" href="assets/docs/Junho_Yun_Resume.pdf" target="_blank" rel="noopener">Open in a new tab</a>
       </div>
 
       <header class="resume-head">
-        <h3>Junho Yun</h3>
+        <h1>Junho Yun</h1>
         <p><a href="#contact">Contact</a> &middot; <a href="https://www.linkedin.com/in/junho-yun-ba56b541a" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="https://github.com/JUNO0304" target="_blank" rel="noopener">GitHub</a></p>
       </header>
 
@@ -926,72 +876,34 @@ if (p1_hit)
     </div>
   </section>
 
-  <!-- ======================= PHOTOS ======================= -->
-  <section class="view" data-view="photos" data-label="Photos" hidden>
-    <h2 class="section-title"><span>Exhibit 05</span> Evidence board</h2>
-    <p class="section-sub">Photographic evidence collected in the field. Click any photo to take a closer look.</p>
-    <div class="corkboard">
-      <svg class="string" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
-        <polyline points="12,8 38,30 63,10 88,34 62,58 36,80 86,90" />
-      </svg>
-      <div class="board-grid" id="board"></div>
+  <section class="view" data-view="photos" data-label="Photos" data-icon="photos">
+    <h1 class="page-title">Photos</h1>
+    <div class="prints" id="board"></div>
+  </section>
+
+  <section class="view" data-view="kitchen" data-label="Kitchen" data-icon="kitchen">
+    <h1 class="page-title">Kitchen</h1>
+    <p>I cooked everything here. Taste tests available on request.</p>
+    <div class="prints" id="kitchen-board"></div>
+  </section>
+
+  <section class="view" data-view="contact" data-label="Contact" data-icon="contact">
+    <h1 class="page-title">Say hello</h1>
+    <ul class="contact-list">
+      <li><span>Email</span><a href="mailto:danielyun076@gmail.com">danielyun076@gmail.com</a></li>
+      <li><span>Email (KR)</span><a href="mailto:junooyunn076@naver.com">junooyunn076@naver.com</a></li>
+      <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/junho-yun-ba56b541a" target="_blank" rel="noopener">in/junho-yun</a></li>
+      <li><span>GitHub</span><a href="https://github.com/JUNO0304" target="_blank" rel="noopener">JUNO0304</a></li>
+    </ul>
+    <div class="puzzle">
+      <h2>A small puzzle while you're here</h2>
+      <p>I have keys but open no locks. I have space but no room. You can enter, but you can't go inside. What am I?</p>
+      <button class="btn alt" id="puzzle-btn" type="button">Show the answer</button>
+      <p class="puzzle-answer" id="puzzle-answer" hidden>A keyboard.</p>
     </div>
   </section>
 
-  <!-- ======================= KITCHEN ======================= -->
-  <section class="view" data-view="kitchen" data-label="Kitchen" hidden>
-    <h2 class="section-title"><span>Exhibit 06</span> The kitchen lab</h2>
-    <p class="section-sub">Everything here was cooked by the subject. Taste tests available on request.</p>
-    <div class="corkboard corkboard-kitchen">
-      <div class="board-grid" id="kitchen-board"></div>
-    </div>
+  <section class="view" data-view="404" data-label="Not found" data-icon="search">
+    <h1 class="page-title">There's nothing here</h1>
+    <p>That page doesn't exist, or it moved. <a href="#home">Go back to the desktop</a>.</p>
   </section>
-
-  <!-- ======================= CONTACT ======================= -->
-  <section class="view" data-view="contact" data-label="Contact" hidden>
-    <h2 class="section-title"><span>Exhibit 07</span> Got a case for me?</h2>
-    <div class="contact-grid">
-      <div class="paper contact-card">
-        <p class="report-head">How to reach the subject</p>
-        <ul class="contact-list">
-          <li><span>Email</span><a href="mailto:danielyun076@gmail.com">danielyun076@gmail.com</a></li>
-          <li><span>Email (KR)</span><a href="mailto:junooyunn076@naver.com">junooyunn076@naver.com</a></li>
-          <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/junho-yun-ba56b541a" target="_blank" rel="noopener">in/junho-yun</a></li>
-          <li><span>GitHub</span><a href="https://github.com/JUNO0304" target="_blank" rel="noopener">JUNO0304</a></li>
-        </ul>
-      </div>
-
-      <div class="paper puzzle">
-        <p class="report-head">Puzzle No. 001</p>
-        <p>I have keys but open no locks. I have space but no room. You can enter, but you can't go inside. What am I?</p>
-        <button class="btn btn-small" id="puzzle-btn" type="button">Reveal the answer</button>
-        <p class="puzzle-answer" id="puzzle-answer" hidden>A keyboard. Case closed.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================= NOT FOUND ======================= -->
-  <section class="view" data-view="404" data-label="Not found" data-nosearch hidden>
-    <div class="paper detail">
-      <p class="report-head">File not found</p>
-      <h2>This case file doesn't exist</h2>
-      <p>Maybe it was misfiled. <a href="#home">Back to the front page</a>.</p>
-    </div>
-  </section>
-</main>
-
-<footer class="footer">
-  <p>Case remains open &middot; &copy; <span id="year">2026</span> Junho Yun</p>
-</footer>
-
-<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
-  <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
-  <figure>
-    <img id="lightbox-img" alt="">
-    <figcaption id="lightbox-cap"></figcaption>
-  </figure>
-</dialog>
-
-<script src="script.js"></script>
-</body>
-</html>

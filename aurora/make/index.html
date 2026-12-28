@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>앨범 만들기</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b1430; color: #eaf1ff; font: 17px/1.7 "Gowun Batang", serif; word-break: keep-all; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px 90px; }
+    h1 { font-weight: 400; font-size: 36px; line-height: 1.3; margin: 0 0 6px; }
+    h2 { font-size: 21px; margin: 44px 0 6px; }
+    p { margin: 0 0 14px; color: #c3d0ee; }
+    a { color: #ffd488; }
+    button, .file { display: inline-block; font: 700 16px/1 "Gowun Batang", serif; color: #3a2208; background: #ffd488; border: 0; border-radius: 10px; padding: 14px 18px; cursor: pointer; }
+    button:hover, .file:hover { background: #ffe5b3; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    :focus-visible, .file:focus-within { outline: 2px solid #ffd488; outline-offset: 3px; }
+    .file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .plain { background: none; color: #eaf1ff; border: 1px solid #6f83b8; padding: 9px 12px; font-weight: 400; font-size: 15px; }
+    .plain:hover { background: #1b2a56; }
+    input[type=text], input[type=date], input[type=password] { width: 100%; font: 16px/1.3 "Gowun Batang", serif; color: #eaf1ff; background: #14204a; border: 1px solid #6f83b8; border-radius: 8px; padding: 10px 12px; color-scheme: dark; }
+    #drop { border: 2px dashed #6f83b8; border-radius: 12px; padding: 26px 20px; text-align: center; }
+    #drop.over { background: #1b2a56; }
+    #drop p { margin: 12px 0 0; font-size: 15px; }
+    ol { list-style: none; margin: 18px 0 0; padding: 0; }
+    li.item { display: grid; grid-template-columns: 110px 1fr auto; gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid #2a3a6c; }
+    li.item img { width: 110px; height: 110px; object-fit: cover; border-radius: 4px; background: #14204a; }
+    li.item .fields { display: grid; gap: 8px; }
+    li.item .tools { display: grid; gap: 6px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    label > span { display: block; font-size: 15px; color: #c3d0ee; }
+    #say { min-height: 1.7em; color: #ffd488; margin-top: 14px; }
+    details { margin-top: 34px; } summary { cursor: pointer; }
+    details .two { margin-top: 12px; align-items: end; }
+    .steps { list-style: decimal; padding-left: 22px; }
+    .steps li { margin-bottom: 8px; }
+    @media (max-width: 560px) { li.item { grid-template-columns: 84px 1fr; } li.item img { width: 84px; height: 84px; } li.item .tools { grid-column: 2; display: flex; } .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>앨범 만들기</h1>
+  <p>여기서 고른 사진과 비밀번호는 이 컴퓨터 밖으로 나가지 않아. 잠긴 파일 하나가 만들어지고, 그 파일만 사이트에 올리면 돼.</p>
+
+  <h2>1. 사진 고르기</h2>
+  <div id="drop">
+    <label class="file">사진 고르기<input id="files" type="file" accept="image/*" multiple></label>
+    <p>여기로 끌어다 놓아도 돼. 찍은 위치 같은 숨은 정보는 자동으로 지워져.</p>
+  </div>
+  <ol id="list"></ol>
+
+  <h2>2. 둘만 아는 비밀번호</h2>
+  <p>12자 이상, 둘만 알 만한 문장이 좋아. 처음 만난 날짜나 이름처럼 남이 맞힐 수 있는 건 피하고. 잊어버리면 아무도 못 열어.</p>
+  <div class="two">
+    <label><span>비밀번호</span><input id="p1" type="password" autocomplete="new-password"></label>
+    <label><span>한 번 더</span><input id="p2" type="password" autocomplete="new-password"></label>
+  </div>
+  <button id="make" type="button" disabled>잠긴 앨범 만들기</button>
+  <p id="say" role="status"></p>
+
+  <h2>3. 사이트에 올리기</h2>
+  <ol class="steps">
+    <li><a href="https://github.com/JUNO0304/juno0304.github.io/upload/main/aurora" target="_blank" rel="noopener">GitHub 업로드 페이지</a>를 열어.</li>
+    <li>방금 받은 <strong>album.bin</strong>을 끌어다 놓아. 이름은 바꾸지 마.</li>
+    <li>초록색 <strong>Commit changes</strong>를 눌러. 1~2분 뒤 <a href="/aurora/">마을</a>에서 열어봐.</li>
+  </ol>
+  <p>잠그지 않은 원본 사진은 GitHub에 올리지 마. 누구나 볼 수 있어.</p>
+
+  <details>
+    <summary>이미 올린 앨범에 사진을 더하거나 빼고 싶어</summary>
+    <div class="two">
+      <label><span>지금 앨범의 비밀번호</span><input id="old" type="password" autocomplete="off"></label>
+      <button id="load" type="button">앨범 불러오기</button>
+    </div>
+  </details>
+</main>
+
+<script src="../lock.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+let items = [];
+const say = (t) => { $("#say").textContent = t; };
+
+function ready() { $("#make").disabled = !items.length; }
+
+function draw() {
+  $("#list").replaceChildren(...items.map((it, i) => {
+    const li = document.createElement("li");
+    li.className = "item";
+    const img = new Image();
+    img.src = it.url;
+    img.alt = "";
+    const f = document.createElement("div");
+    f.className = "fields";
+    const date = document.createElement("input");
+    date.type = "date"; date.value = it.date; date.setAttribute("aria-label", "날짜");
+    date.oninput = () => { it.date = date.value; };
+    const text = document.createElement("input");
+    text.type = "text"; text.value = it.text; text.placeholder = "한 줄 이야기"; text.setAttribute("aria-label", "한 줄 이야기");
+    text.oninput = () => { it.text = text.value; };
+    f.append(date, text);
+    const tools = document.createElement("div");
+    tools.className = "tools";
+    const tool = (label, go, off) => { const b = document.createElement("button"); b.type = "button"; b.className = "plain"; b.textContent = label; b.disabled = off; b.onclick = go; tools.append(b); };
+    tool("위로", () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; draw(); }, !i);
+    tool("빼기", () => { URL.revokeObjectURL(it.url); items.splice(i, 1); draw(); });
+    li.append(img, f, tools);
+    return li;
+  }));
+  ready();
+}
+
+// redrawing the photo makes it smaller and drops location and camera data
+async function shrink(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok) => c.toBlob(ok, "image/webp", 0.84));
+}
+
+async function add(files) {
+  const bad = [];
+  let n = 0;
+  for (const f of files) {
+    say(`사진 준비 중… ${++n} / ${files.length}`);
+    try {
+      const blob = await shrink(f);
+      const d = new Date(f.lastModified);
+      const date = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+      items.push({ blob, url: URL.createObjectURL(blob), date, text: "" });
+    } catch (e) { bad.push(f.name); }
+  }
+  draw();
+  say(bad.length ? `이 파일은 열 수 없었어: ${bad.join(", ")}. 아이폰 HEIC 사진이면 JPG로 바꿔서 다시 넣어줘.` : `사진 ${items.length}장이 준비됐어. 날짜는 파일 기준이라 틀릴 수 있으니 확인해줘.`);
+}
+
+$("#files").onchange = (e) => { add([...e.target.files]); e.target.value = ""; };
+const drop = $("#drop");
+addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+addEventListener("dragleave", () => drop.classList.remove("over"));
+addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); add([...e.dataTransfer.files]); });
+
+$("#make").onclick = async () => {
+  const a = $("#p1").value.trim();
+  if (a.length < 12) return say("비밀번호를 12자 이상으로 해줘. 짧으면 컴퓨터로 금방 풀려.");
+  if (/^\d+$/.test(a)) return say("숫자만으로는 금방 풀려. 글자를 섞어줘.");
+  if (a !== $("#p2").value.trim()) return say("비밀번호 두 개가 서로 달라. 다시 적어줘.");
+  $("#make").disabled = true;
+  say("잠그는 중…");
+  const file = await Lock.pack(items, a);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "album.bin";
+  link.click();
+  say(file.size > 24e6
+    ? `album.bin을 받았어. ${(file.size / 1e6).toFixed(0)}MB라서 GitHub 업로드 한도(25MB)를 넘을 수 있어. 사진을 조금 빼줘.`
+    : `album.bin을 받았어 (${(file.size / 1e6).toFixed(1)}MB). 이제 3번대로 올리면 돼.`);
+  ready();
+};
+
+$("#load").onclick = async () => {
+  try {
+    const r = await fetch("../album.bin", { cache: "no-cache" });
+    if (!r.ok) return say("아직 올린 앨범이 없어.");
+    const old = await Lock.open(await r.arrayBuffer(), $("#old").value);
+    items = [...old.map((i) => ({ ...i, url: URL.createObjectURL(i.blob) })), ...items];
+    draw();
+    say(`앨범을 열었어. 사진 ${old.length}장을 불러왔어.`);
+  } catch (e) { say("그 비밀번호로는 열리지 않아."); }
+};
+</script>
+</body>
+</html>

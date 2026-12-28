@@ -1,42 +1,42 @@
 """Make the 1200x630 link-preview cards in assets/og/ (needs Pillow; uses Windows fonts).
 
-    python tools/make_og.py
+    python tools/make_og.py [og-home og-photos ...]
 """
+import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "assets" / "img"
+DESK = ROOT / "assets" / "desk"
 OUT = ROOT / "assets" / "og"
 FONTS = Path("C:/Windows/Fonts")
 
-DESK, MANILA, MANILA_DARK = "#231c17", "#e8d5a8", "#d6bf8a"
-INK, INK_SOFT, RED = "#2a2118", "#5b4a39", "#b03a2e"
+INK, SOFT, PAPER, BAR, GOLD = "#241b36", "#65577c", "#fff8f0", "#4b3f8f", "#ffc04d"
 
+# file: photo, icon, window title, headline, text
 CARDS = {
-    "og-home": ("portrait.jpg", "Confidential · personnel dossier", "Junho Yun",
+    "og-home": ("portrait.jpg", "home", "Welcome", "Junho Yun",
                 "Computer engineering student at the University of Utah. FPGA systems, analog circuits, "
-                "and the software that talks to them.", True),
-    "og-profile": ("portrait.jpg", "Exhibit 01 · Profile", "Junho Yun",
-                   "Engineer by training, cook by choice. Former ROK Army recon soldier.", False),
-    "og-projects": ("arcade-fighters.webp", "Exhibit 02 · Case files", "Projects",
-                    "Utah Arcade, an FPGA-driven arcade machine, and the Recon Alert System.", False),
-    "og-utah-arcade": ("arcade-trailer-poster.jpg", "Case ECE 3700 · Final project", "Utah Arcade",
+                "and the software that talks to them."),
+    "og-profile": ("portrait.jpg", "profile", "About me", "About me",
+                   "Engineer by training, cook by choice. Former ROK Army recon soldier."),
+    "og-projects": ("arcade-fighters.webp", "projects", "Projects", "Projects",
+                    "Utah Arcade, an FPGA-driven arcade machine, and the Recon Alert System."),
+    "og-utah-arcade": ("arcade-trailer-poster.jpg", "arcade", "ECE 3700 final project", "Utah Arcade",
                        "A two-game arcade machine driven by an FPGA. I wrote the fighting game "
-                       "and all of the Verilog.", False),
-    "og-recon-alert": ("recon-test-3.webp", "Case ECE 2280 / 2285 · Final project", "Recon Alert System",
-                       "An analog alarm that detects shade, body heat, or sound and lights an LED.", False),
-    "og-experience": ("lab-selfie.webp", "Exhibit 03 · Experience", "Experience",
-                      "Lab assistant, ECE/CE peer advisor, hackathon, and ROK Army reconnaissance.", False),
-    "og-resume": ("portrait.jpg", "Exhibit 04 · The official record", "Resume",
-                  "B.S. Electrical and Computer Engineering, University of Utah. PDF inside.", False),
-    "og-photos": ("golden-hour.webp", "Exhibit 05 · Photos", "Photos",
-                  "Evidence collected in the field: campus, hikes, goats.", False),
-    "og-kitchen": ("food-tuscan-chicken.webp", "Exhibit 06 · Kitchen", "Kitchen",
-                   "Things Junho cooked. All of them were eaten.", False),
-    "og-contact": ("portrait.jpg", "Exhibit 07 · Contact", "Got a case for me?",
-                   "Email, LinkedIn, and GitHub.", False),
+                       "and all of the Verilog."),
+    "og-recon-alert": ("recon-test-3.webp", "recon", "ECE 2280 / 2285 final project", "Recon Alert System",
+                       "An analog alarm that detects shade, body heat, or sound and lights an LED."),
+    "og-experience": ("lab-selfie.webp", "experience", "Experience", "Experience",
+                      "Lab assistant, ECE/CE peer advisor, hackathon, and ROK Army reconnaissance."),
+    "og-resume": ("portrait.jpg", "resume", "Resume", "Resume",
+                  "B.S. in Electrical and Computer Engineering, University of Utah. PDF inside."),
+    "og-photos": ("golden-hour.webp", "photos", "Photos", "Photos", "Campus, hikes, and a few goats."),
+    "og-kitchen": ("food-tuscan-chicken.webp", "kitchen", "Kitchen", "Kitchen",
+                   "Things I cooked. All of them were eaten."),
+    "og-contact": ("portrait.jpg", "contact", "Contact", "Say hello", "Email, LinkedIn, and GitHub."),
 }
 
 
@@ -44,11 +44,11 @@ def font(name, size):
     return ImageFont.truetype(str(FONTS / name), size)
 
 
-def wrap(draw, text, fnt, width):
+def wrap(text, fnt, width):
     lines, line = [], ""
     for word in text.split():
         trial = (line + " " + word).strip()
-        if draw.textlength(trial, font=fnt) <= width:
+        if fnt.getlength(trial) <= width:
             line = trial
         else:
             lines.append(line)
@@ -56,70 +56,76 @@ def wrap(draw, text, fnt, width):
     return lines + [line]
 
 
-def mounted_photo(src, box_w, box_h, angle):
-    photo = Image.open(IMG / src).convert("RGB")
-    scale = min(box_w / photo.width, box_h / photo.height)
-    photo = photo.resize((round(photo.width * scale), round(photo.height * scale)), Image.LANCZOS)
-    pad, bottom = 12, 12
-    frame = Image.new("RGBA", (photo.width + 2 * pad, photo.height + pad + bottom), "#ffffff")
-    frame.paste(photo, (pad, pad))
-    frame = frame.rotate(angle, resample=Image.BICUBIC, expand=True)
-    shadow = Image.new("RGBA", frame.size, (0, 0, 0, 0))
-    shadow.paste((0, 0, 0, 110), mask=frame.split()[3])
-    return frame, shadow.filter(ImageFilter.GaussianBlur(10))
+def pixel_text(im, xy, text, size, scale, color):
+    """Draw small text without smoothing, then blow it up so it looks like pixel art."""
+    f = font("bahnschrift.ttf", size)
+    f.set_variation_by_name("Bold")
+    m = Image.new("1", (int(f.getlength(text)) + 4, size + 8))
+    ImageDraw.Draw(m).text((1, 1), text, font=f, fill=1)
+    m = m.resize((m.width * scale, m.height * scale), Image.NEAREST).convert("L")
+    im.paste(color, xy, m)
+    return m.width
 
 
-def card(name, src, kicker, title, sub, stamp):
-    im = Image.new("RGBA", (1200, 630), DESK)
+def fits(text, size, scale, width):
+    f = font("bahnschrift.ttf", size)
+    f.set_variation_by_name("Bold")
+    return f.getlength(text) * scale <= width
+
+
+def card(name, src, icon, bar, title, sub):
+    bg = Image.open(DESK / "roof-dusk.png").convert("RGB")
+    bg = bg.resize((1280, 720), Image.NEAREST if bg.width <= 640 else Image.BOX)
+    im = bg.crop((40, 90, 1240, 720))
     d = ImageDraw.Draw(im)
-    # folder: tab + body
-    d.rounded_rectangle((70, 40, 400, 100), 14, fill=MANILA)
-    d.rounded_rectangle((40, 76, 1160, 600), 16, fill=MANILA)
-    for y in range(84, 596, 7):  # faint paper texture
-        d.line((48, y, 1152, y), fill="#e3cf9f")
-    d.text((96, 54), "CASE FILE NO. 0304", font=font("courbd.ttf", 24), fill=INK)
 
-    photo = Image.open(IMG / src)
-    portrait = photo.height > photo.width
-    frame, shadow = mounted_photo(src, 330 if portrait else 470, 410 if portrait else 330, -3)
-    x, y = 80, 110 if portrait else 150
-    im.alpha_composite(shadow, (x + 6, y + 10))
-    im.alpha_composite(frame, (x, y))
-    text_x = x + frame.width + 50
+    x0, y0, x1, y1 = 90, 60, 1110, 505
+    d.rectangle((x0 + 12, y0 + 12, x1 + 12, y1 + 12), fill=INK)
+    d.rectangle((x0, y0, x1, y1), fill=PAPER, outline=INK, width=4)
+    d.rectangle((x0, y0, x1, y0 + 58), fill=BAR, outline=INK, width=4)
+    ic = Image.open(DESK / f"i-{icon}.png").convert("RGBA").resize((40, 40), Image.BOX)
+    im.paste(ic, (x0 + 14, y0 + 9), ic)
+    pixel_text(im, (x0 + 64, y0 + 12), bar, 13, 2, PAPER)
+    for i in range(3):
+        bx = x1 - 48 - i * 44
+        d.rectangle((bx, y0 + 13, bx + 32, y0 + 45), fill=PAPER, outline=INK, width=3)
+        if i == 0:
+            d.line((bx + 9, y0 + 22, bx + 23, y0 + 36), fill=INK, width=4)
+            d.line((bx + 23, y0 + 22, bx + 9, y0 + 36), fill=INK, width=4)
+        elif i == 1:
+            d.rectangle((bx + 8, y0 + 21, bx + 24, y0 + 37), outline=INK, width=3)
+        else:
+            d.line((bx + 8, y0 + 36, bx + 24, y0 + 36), fill=INK, width=4)
 
-    width = 1120 - text_x
-    d.text((text_x, 150), kicker.upper(), font=font("courbd.ttf", 22), fill=RED)
-    size = 84
-    while d.textlength(title, font=font("courbd.ttf", size)) > width and size > 44:
-        size -= 4
-    title_font = font("courbd.ttf", size)
-    lines = wrap(d, title, title_font, width) if d.textlength(title, font=title_font) > width else [title]
-    ty = 190
+    photo = Image.open(IMG / src).convert("RGB")
+    k = min((300 if photo.height > photo.width else 430) / photo.width, 340 / photo.height)
+    photo = photo.resize((round(photo.width * k), round(photo.height * k)), Image.LANCZOS)
+    px, py = x0 + 36, y0 + 58 + (y1 - y0 - 58 - photo.height) // 2
+    d.rectangle((px + 4, py + 4, px + photo.width + 9, py + photo.height + 9), fill="#d9c8d6")
+    d.rectangle((px - 4, py - 4, px + photo.width + 3, py + photo.height + 3), fill=INK)
+    im.paste(photo, (px, py))
+
+    tx = px + photo.width + 44
+    width = x1 - 36 - tx
+    lines = [title] if fits(title, 18, 4, width) else wrap(title, font("bahnschrift.ttf", 17), width // 4 - 6)
+    body = font("segoeui.ttf", 29)
+    text = wrap(sub, body, width)
+    ty = y0 + 58 + (y1 - y0 - 58 - (len(lines) * 76 + 20 + len(text) * 41)) // 2
     for line in lines:
-        d.text((text_x, ty), line, font=title_font, fill=INK)
-        ty += int(size * 1.1)
-    d.line((text_x, ty + 18, text_x + min(width, 560), ty + 18), fill=INK_SOFT, width=2)
-    body = font("georgia.ttf", 28)
-    sy = ty + 40
-    for line in wrap(d, sub, body, width):
-        d.text((text_x, sy), line, font=body, fill=INK)
-        sy += 40
-    d.text((text_x, 540), "juno0304.github.io", font=font("courbd.ttf", 26), fill=INK_SOFT)
+        pixel_text(im, (tx - 4, ty), line, 18, 4, INK)
+        ty += 76
+    ty += 20
+    for line in text:
+        d.text((tx, ty), line, font=body, fill=SOFT)
+        ty += 41
 
-    if stamp:
-        st = Image.new("RGBA", (330, 110), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(st)
-        sd.rounded_rectangle((4, 4, 326, 106), 8, outline=RED, width=5)
-        f = font("courbd.ttf", 30)
-        for i, t in enumerate(("OPEN TO", "OPPORTUNITIES")):
-            sd.text((165 - sd.textlength(t, font=f) / 2, 16 + i * 40), t, font=f, fill=RED)
-        st = st.rotate(8, resample=Image.BICUBIC, expand=True)
-        im.alpha_composite(st, (1160 - st.width - 10, 420))
-
+    d.rectangle((0, 566, 1200, 630), fill="#2a2048")
+    d.rectangle((20, 576, 366, 620), fill=GOLD, outline=INK, width=3)
+    pixel_text(im, (36, 581), "juno0304.github.io", 14, 2, INK)
     OUT.mkdir(parents=True, exist_ok=True)
-    im.convert("RGB").save(OUT / f"{name}.png", optimize=True)
+    im.save(OUT / f"{name}.png", optimize=True)
 
 
-for key, args in CARDS.items():
-    card(key, *args)
+for key in sys.argv[1:] or CARDS:
+    card(key, *CARDS[key])
     print("made", key)

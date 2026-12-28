@@ -1,4 +1,4 @@
-"""Build the site: one real page per section of src/site.html.
+"""Build the site: one real page per section of src/site.html, each in a desktop window.
 
 Edit src/site.html (every section lives there), then run:
     python tools/build.py
@@ -24,7 +24,7 @@ PAGES = {
              "og-home.png"),
     "profile": ("Profile | Junho Yun",
                 "About Junho Yun: computer engineering student at the University of Utah, former ROK Army recon soldier, "
-                "home cook, and mystery fan.",
+                "and home cook.",
                 "og-profile.png"),
     "projects": ("Projects | Junho Yun",
                  "Engineering projects by Junho Yun: Utah Arcade, an FPGA-driven two-game arcade machine, and the "
@@ -83,9 +83,25 @@ def fix_links(s):
     return s
 
 
-def set_active_tab(s, route):
-    tab = "projects" if route.startswith("projects") else route
-    return s.replace(f'data-tab="{tab}">', f'data-tab="{tab}" class="active" aria-current="page">', 1)
+def attr(route, name):
+    return re.search(rf'data-{name}="([^"]+)"', sections[route]).group(1)
+
+
+def window(route):
+    """wrap a section in a desktop window"""
+    label, icon = attr(route, "label"), attr(route, "icon")
+    inner = re.sub(r"^  <section[^>]*>\n|  </section>\n$", "", sections[route])
+    return f'''  <article class="win" data-path="{url_for(route)}" data-icon="{icon}" aria-label="{label}">
+    <header class="bar">
+      <img src="assets/desk/i-{icon}.png" alt="" width="20" height="20"><span>{label}</span>
+      <button class="ctl min" type="button" aria-label="Minimize"></button>
+      <button class="ctl max" type="button" aria-label="Maximize"></button>
+      <button class="ctl x" type="button" aria-label="Close"></button>
+    </header>
+    <div class="win-body" tabindex="0">
+{inner}    </div>
+  </article>
+'''
 
 
 def page(route):
@@ -114,8 +130,7 @@ def page(route):
     if route == "home":
         meta += ["", "  " + ld_json]
     head_out = head.replace('  <meta name="author"', "\n".join(meta) + '\n  <meta name="author"', 1)
-    section = re.sub(r"(<section [^>]*?) hidden>", r"\1>", sections[route], count=1)
-    body = set_active_tab(before_main, route) + '<main id="main">\n\n' + section + "\n</main>" + after_main
+    body = before_main + '<main id="main">\n' + window(route) + "</main>" + after_main
     out = f'<!DOCTYPE html>\n<html lang="en">\n<head>{head_out}</head>\n<body>{body}</body>\n</html>\n'
     return "<!-- Built by tools/build.py from src/site.html: edit that file, not this one. -->\n" + fix_links(out)
 
@@ -123,7 +138,7 @@ def page(route):
 # ---------- search index (same rules the old in-page search used) ----------
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 TAGS = {"h1", "h2", "h3", "h4", "p", "li", "dd", "dt", "td", "th", "figcaption"}
-CLASSES = {"cap", "code-name", "index-card", "resume-row"}
+CLASSES = {"cap", "code-name", "resume-row"}
 
 
 class Node:
@@ -193,7 +208,7 @@ def index_entries(route):
             continue
         text = re.sub(r"\s+", " ", n.text()).strip()
         if len(text) >= 3:
-            out.append({"u": url_for(route), "l": re.search(r'data-label="([^"]+)"', sections[route]).group(1), "t": text,
+            out.append({"u": url_for(route), "l": attr(route, "label"), "t": text,
                         "h": 1 if n.tag in ("h1", "h2", "h3") else 0})
     return out
 
