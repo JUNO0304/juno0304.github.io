@@ -56,7 +56,7 @@
   <ol id="list"></ol>
 
   <h2>2. 둘만 아는 비밀번호</h2>
-  <p>12자 이상, 둘만 알 만한 문장이 좋아. 처음 만난 날짜나 이름처럼 남이 맞힐 수 있는 건 피하고. 잊어버리면 아무도 못 열어.</p>
+  <p>길이는 마음대로 해도 돼. 다만 이름이나 날짜처럼 짧고 맞히기 쉬운 말은 남이 풀 수 있어. 12자가 넘는 문장이면 훨씬 안전해. 잊어버리면 아무도 못 열어.</p>
   <div class="two">
     <label><span>비밀번호</span><input id="p1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label><span>한 번 더</span><input id="p2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -167,8 +167,7 @@ addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("ove
 
 $("#make").onclick = async () => {
   const a = $("#p1").value.trim();
-  if (a.length < 12) return say("비밀번호를 12자 이상으로 해줘. 짧으면 컴퓨터로 금방 풀려.");
-  if (/^\d+$/.test(a)) return say("숫자만으로는 금방 풀려. 글자를 섞어줘.");
+  if (!a) return say("비밀번호를 먼저 적어줘.");
   if (a !== $("#p2").value.trim()) return say("비밀번호 두 개가 서로 달라. 다시 적어줘.");
   $("#make").disabled = true;
   say("잠그는 중…");
