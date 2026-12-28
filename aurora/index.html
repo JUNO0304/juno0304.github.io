@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="village.css?v=bae972c6">
+  <link rel="stylesheet" href="village.css?v=9dba4c75">
 </head>
 <body class="asleep">
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="pan" id="pan"><svg id="village" viewBox="0 0 1600 620" role="group" aria-label="눈 덮인 마을"></svg></div>
   <canvas id="snow" aria-hidden="true"></canvas>
 
-  <div id="ribbon" role="group" aria-label="오로라를 따라 흐르는 사진" hidden></div>
+  <div id="stars" role="group" aria-label="사진이 든 별" hidden></div>
 
   <a class="back" href="/">돌아가기</a>
 
@@ -33,17 +33,20 @@
     </form>
 
     <div class="title" id="title" hidden>
-      <h1 id="heading">오로라를 따라 우리가 흘러</h1>
-      <p>옆으로 끌면 시간이 흐르고, 누르면 가까이 와</p>
+      <h1 id="heading">별마다 우리가 있어</h1>
+      <p>반짝이는 별을 눌러봐</p>
     </div>
   </main>
 
   <button class="all" id="all" type="button" hidden>사진 모아보기</button>
+  <button class="all" id="pen" type="button" hidden>글 고치기</button>
 
   <dialog id="strip" aria-label="이어지는 사진">
     <h2><span id="s-text"></span><time id="s-date"></time></h2>
     <div id="s-row"></div>
     <button id="s-play" type="button">움직여 보기</button>
+    <button class="nav prev" type="button" aria-label="이전 순간"></button>
+    <button class="nav next" type="button" aria-label="다음 순간"></button>
     <button class="close" type="button" aria-label="닫기"></button>
   </dialog>
 
@@ -51,7 +54,7 @@
     <figure>
       <img id="v-img" alt="">
       <video id="v-vid" controls loop muted playsinline hidden></video>
-      <figcaption><time id="v-date"></time><span id="v-text"></span></figcaption>
+      <figcaption><time id="v-date"></time><span id="v-text"></span><button id="v-pen" type="button" hidden>고치기</button></figcaption>
     </figure>
     <button class="nav prev" type="button" aria-label="이전 사진"></button>
     <button class="nav next" type="button" aria-label="다음 사진"></button>
@@ -63,7 +66,17 @@
     <div id="grid-items"></div>
   </dialog>
 
-  <script src="lock.js?v=85b0cd4c"></script>
-  <script src="village.js?v=7f502940"></script>
+  <dialog id="edit" aria-labelledby="e-title">
+    <form>
+      <h2 id="e-title">글 고치기</h2>
+      <ol id="e-list"></ol>
+      <footer><p id="e-say" role="status"></p><button id="e-save" type="submit">모두 저장</button></footer>
+    </form>
+    <button class="close" type="button" aria-label="닫기"></button>
+  </dialog>
+
+  <script src="lock.js?v=f5df127b"></script>
+  <script src="words.js?v=6bb04807"></script>
+  <script src="village.js?v=52af196e"></script>
 </body>
 </html>

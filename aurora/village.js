@@ -1,4 +1,4 @@
-// A snowy village under the northern lights. The photos ride on the aurora.
+// A snowy village under the northern lights. Every bright star holds a photo.
 const $ = (s) => document.querySelector(s);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let seed = 7;
@@ -138,7 +138,7 @@ addEventListener("resize", centre);
 //  Sky (WebGL): stars and curtains of light
 // =====================================================================
 const FRAG = `precision highp float;
-uniform vec2 res; uniform float t, bloom, shift;
+uniform vec2 res; uniform float t, bloom;
 float hash(float n){ return fract(sin(n) * 43758.5453); }
 float hash2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(hash(i), hash(i+1.), f); }
@@ -162,9 +162,9 @@ vec3 curtain(vec2 p, float k, float base, float amp, float speed, float tall){
   return c * a;
 }
 
-// the river the photos ride on; same curve as wave() below
+// the bright ribbon in the middle
 vec3 river(vec2 p){
-  float x = p.x + shift;
+  float x = p.x + t * .008;
   float h = p.y - (.61 + .045 * sin(x * 1.9 + t * .22) + .018 * sin(x * 4.3 - t * .31) - .13);
   float rays = .55 + .45 * n2(vec2(x * 34., t * .16)) + .35 * (n1(x * 9. + t * .1) - .5);
   float a = smoothstep(-.05, .03, h) * exp(-max(h, 0.) / (.15 + .09 * n1(x * 2.4 + t * .05))) * rays;
@@ -182,9 +182,8 @@ void main(){
   vec2 id = floor(g); float r = hash2(id);
   if (r > .985) { float d = length(fract(g) - .5 - .25 * (vec2(hash2(id + 3.), hash2(id + 9.)) - .5));
     col += vec3(.85, .92, 1.) * smoothstep(.34, 0., d) * (.45 + .55 * sin(t * (1. + 3. * hash2(id + 5.)) + r * 900.)) * smoothstep(.985, 1., r) * 1.5; }
-  vec2 q = p + vec2(shift * .3, 0.);
-  vec3 a = curtain(q, 1., .50, .10, .045, .20) * .6
-         + curtain(q, 4., .66, .13, .032, .24) * .7
+  vec3 a = curtain(p, 1., .50, .10, .045, .20) * .6
+         + curtain(p, 4., .66, .13, .032, .24) * .7
          + river(p) * .95;
   // soft glow the curtains leave in the air
   float haze = exp(-pow((uv.y - .56) * 2.7, 2.)) * (.6 + .4 * n1(p.x * 1.3 + t * .05));
@@ -197,7 +196,7 @@ void main(){
 const sky = $("#sky");
 const gl = sky.getContext("webgl", { antialias: false, alpha: false });
 let draw = null;
-let bloom = 0, bloomGoal = 0, last = 0, clock = 0;
+let bloom = 0, bloomGoal = 0, last = 0, clock = 0, dirty = true;
 if (gl) {
   const sh = (type, src) => {
     const o = gl.createShader(type);
@@ -217,12 +216,11 @@ if (gl) {
   gl.bindAttribLocation(prog, 0, "a");
   gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
   const U = (n) => gl.getUniformLocation(prog, n);
-  const uRes = U("res"), uT = U("t"), uB = U("bloom"), uS = U("shift");
+  const uRes = U("res"), uT = U("t"), uB = U("bloom");
   draw = (time) => {
     gl.uniform2f(uRes, sky.width, sky.height);
     gl.uniform1f(uT, time + 40);
     gl.uniform1f(uB, bloom);
-    gl.uniform1f(uS, cards.length ? cur / innerHeight : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 } else {
@@ -266,13 +264,10 @@ function frame(ms) {
     if (!dirty) return;
     dirty = false;
     bloom = bloomGoal;
-    cur = goal;
   } else {
     clock = last;
     bloom += (bloomGoal - bloom) * (1 - Math.exp(-dt / 1.8));
-    cur += (goal - cur) * (1 - Math.exp(-dt * 7));
   }
-  float(clock + 40);
   if (draw) draw(clock);
   snowfall(clock);
 }
@@ -280,162 +275,103 @@ function frame(ms) {
 // =====================================================================
 //  Moments: photos that belong together
 // =====================================================================
-let memories = [];
-const view = $("#view"), strip = $("#strip"), grid = $("#grid"), ribbon = $("#ribbon");
+let memories = [], moments = [], albumId = "", word = "";
+const view = $("#view"), strip = $("#strip"), grid = $("#grid"), edit = $("#edit"), ribbon = $("#stars");
 const isFilm = (m) => m.blob.type.startsWith("video/");
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const when = (date) => {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date.split("-").map(Number) : null;
   return d ? `${d[0]}년 ${d[1]}월 ${d[2]}일` : date;
 };
 
-// one after another, on the same day, with the same first three words: one moment
-function gather(items) {
-  const words = (m) => (m.text || "").replace(/[^\p{L}\p{N}\s]/gu, "").trim().split(/\s+/).slice(0, 3).join(" ");
-  const out = [];
-  items.forEach((m, i) => {
-    const prev = out[out.length - 1], w = words(m);
-    if (prev && w && prev.words === w && prev.date === m.date) {
-      prev.items.push(i);
-      if (prev.text !== m.text) prev.text = w;
-    } else out.push({ words: w, date: m.date, text: m.text, items: [i] });
+// Neighbours with the same group number are one moment. Until someone has chosen,
+// photos of the same day whose words start the same way (three words) go together.
+const opening = (m) => (m.text || "").replace(/[^\p{L}\p{N}\s]/gu, "").trim().split(/\s+/).slice(0, 3).join(" ");
+function together(a, b) {
+  if (!a) return false;
+  if (a.group != null || b.group != null) return a.group === b.group;
+  return !!opening(a) && opening(a) === opening(b) && a.date === b.date;
+}
+function gather() {
+  moments = [];
+  memories.forEach((m, i) => {
+    if (together(memories[i - 1], m)) moments[moments.length - 1].items.push(i);
+    else moments.push({ items: [i] });
   });
-  return out;
-}
-
-// a small copy for the sky, so drifting stays smooth
-async function thumb(m) {
-  const c = document.createElement("canvas");
-  let src = null, w = 3, h = 4;
-  try {
-    if (isFilm(m)) {
-      const v = document.createElement("video");
-      v.muted = v.playsInline = true;
-      v.preload = "auto";
-      await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 4000); v.src = m.url + "#t=0.1"; });
-      [src, w, h] = [v, v.videoWidth, v.videoHeight];
-    } else {
-      src = await createImageBitmap(m.blob);
-      [w, h] = [src.width, src.height];
-    }
-  } catch (e) { src = null; }
-  const k = Math.min(1, 640 / Math.max(w, h));
-  c.width = Math.round(w * k);
-  c.height = Math.round(h * k);
-  if (src) c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
-  if (src && src.close) src.close();
-  m.thumb = c;
-  m.ratio = w / h;
-}
-
-// =====================================================================
-//  The river of light: moments ride the aurora, oldest on the left
-// =====================================================================
-let cards = [], cur = 0, goal = 0, unit = 0, dirty = true;
-
-// the same curve is in the shader (river), so photos sit on the light
-const wave = (x, T) => 0.61 + 0.045 * Math.sin(x * 1.9 + T * 0.22) + 0.018 * Math.sin(x * 4.3 - T * 0.31);
-const nearest = (x) => cards.reduce((a, c, i) => (Math.abs(c.x - x) < Math.abs(cards[a].x - x) ? i : a), 0);
-const goTo = (i) => { goal = cards[clamp(i, 0, cards.length - 1)].x; dirty = true; };
-
-function lay() {
-  if (!cards.length) return;
-  const keep = nearest(goal);
-  unit = Math.min(innerHeight * 0.29, innerWidth * 0.52);
-  let x = 0;
-  cards.forEach((c, i) => {
-    const r = clamp(c.ratio, 0.62, 1.5);
-    c.w = unit * Math.sqrt(r);
-    c.h = unit / Math.sqrt(r);
-    if (i) x += (cards[i - 1].w + c.w) / 2 + unit * 0.24;
-    c.x = x;
-    c.el.style.width = c.w + "px";
-    c.el.style.height = c.h + "px";
-  });
-  cur = goal = cards[keep].x;
-  dirty = true;
-}
-addEventListener("resize", lay);
-
-function float(T) {
-  const W = innerWidth, H = innerHeight;
-  for (const c of cards) {
-    const dx = c.x - cur, X = c.x / H, far = Math.min(1, Math.abs(dx) / (W * 0.62));
-    const tilt = -(wave(X + 0.05, T) - wave(X - 0.05, T)) * 170;
-    c.el.style.transform = `translate(${W / 2 + dx - c.w / 2}px, ${(1 - wave(X, T)) * H - c.h / 2}px) rotate(${tilt}deg) scale(${1 - 0.24 * far})`;
-    c.el.style.setProperty("--near", clamp(1.25 - Math.abs(dx) / (unit * 0.6), 0, 1));
-    c.el.style.zIndex = 100 - Math.round(far * 90);
+  for (const o of moments) {
+    const all = o.items.map((i) => memories[i]);
+    o.date = all[0].date;
+    o.same = all.every((m) => m.text === all[0].text);
+    o.text = o.same ? all[0].text : all.every((m) => opening(m) === opening(all[0])) ? opening(all[0]) : "";
   }
 }
 
-function fillSky() {
-  cards = gather(memories).map((moment, k) => {
-    const el = document.createElement("button");
-    el.type = "button";
-    el.className = "moment";
-    el.style.setProperty("--k", k);
-    const n = moment.items.length, first = memories[moment.items[0]];
-    moment.items.slice(0, 3).reverse().forEach((i) => el.append(memories[i].thumb));
-    if (n > 1) { const b = document.createElement("b"); b.textContent = `${n}장`; el.append(b); }
-    if (n === 1 && isFilm(first)) { const b = document.createElement("b"); b.textContent = "영상"; el.append(b); }
-    const cap = document.createElement("span"), day = document.createElement("time");
-    day.textContent = when(moment.date);
-    cap.append(moment.text, day);
-    el.append(cap);
-    el.addEventListener("click", () => { if (!dragged) { hush(); if (n > 1) unfold(moment); else show(moment.items[0]); } });
-    el.addEventListener("focus", () => { if (el.matches(":focus-visible")) goTo(k); });
-    return { el, ratio: first.ratio };
+// =====================================================================
+//  One star for every moment, oldest first
+// =====================================================================
+let stars = [];
+
+function lay() {
+  const W = innerWidth, H = innerHeight, n = stars.length;
+  stars.forEach((el, i) => {
+    const along = (i + 0.5) / n, across = (0.31 + i * 0.618) % 1; // spread out, never in a row
+    const x = W > H ? 0.06 + 0.88 * along : 0.12 + 0.76 * across;
+    const y = W > H ? 0.21 + 0.33 * across : 0.2 + 0.37 * along;
+    el.style.left = x * W + "px";
+    el.style.top = y * H + "px";
+    el.dataset.side = x < 0.2 ? "left" : x > 0.8 ? "right" : "";
   });
-  ribbon.replaceChildren(...cards.map((c) => c.el));
+}
+addEventListener("resize", lay);
+
+function fillSky() {
+  gather();
+  stars = moments.map((o, k) => {
+    const el = document.createElement("button"), n = o.items.length;
+    el.type = "button";
+    el.className = "star";
+    el.style.setProperty("--k", k);
+    // a burst of photos is a little cluster, one point of light for each
+    for (let j = 0; j < Math.min(n, 9); j++) {
+      const s = document.createElement("i"), far = j ? 9 + j * 2.6 : 0, turn = j * 2.4 + k;
+      s.style.cssText = `--x:${(Math.cos(turn) * far).toFixed(1)}px;--y:${(Math.sin(turn) * far).toFixed(1)}px;--s:${n > 1 ? (j ? 18 : 27) : 34}px;--t:${(2.6 + ((k * 7 + j * 5) % 9) * 0.35).toFixed(2)}s;--d:${(-((k * 3 + j) % 7) * 0.8).toFixed(1)}s`;
+      el.append(s);
+    }
+    const cap = document.createElement("span"), day = document.createElement("time");
+    day.textContent = when(o.date) + (n > 1 ? ` (${n}장)` : "");
+    cap.append(o.text || memories[o.items[0]].text || (isFilm(memories[o.items[0]]) ? "영상" : "사진"), day);
+    el.append(cap);
+    el.addEventListener("click", () => {
+      hush();
+      const r = el.getBoundingClientRect();
+      visit(k, [r.left + r.width / 2, r.top + r.height / 2]);
+    });
+    return el;
+  });
+  ribbon.replaceChildren(...stars);
   lay();
-  cur = goal = cards[Math.min(1, cards.length - 1)].x;
+}
+const hush = () => $("#title").classList.add("away");
+
+// go to a moment; from = where its star is, so the photo can grow out of it
+function visit(k, from) {
+  k = (k + moments.length) % moments.length;
+  const o = moments[k], next = (d) => visit(k + d);
+  if (o.items.length > 1) unfold(o, next, from);
+  else {
+    if (strip.open) strip.close();
+    show(o.items[0], next, from);
+  }
 }
 
-const hush = () => $("#title").classList.add("away");
-let hold = null, dragged = false, rest = 0;
-const reach = (x) => clamp(x, cards[0].x - unit * 0.3, cards[cards.length - 1].x + unit * 0.3);
-ribbon.addEventListener("pointerdown", (e) => {
-  if (e.button) return;
-  hold = { x: e.clientX, from: cur, at: e.timeStamp, px: e.clientX, v: 0 };
-  dragged = false;
-});
-addEventListener("pointermove", (e) => {
-  if (!hold) return;
-  if (Math.abs(e.clientX - hold.x) > 6) dragged = true;
-  if (!dragged) return;
-  hush();
-  const dt = Math.max(1, e.timeStamp - hold.at);
-  hold.v = hold.v * 0.6 + ((e.clientX - hold.px) / dt) * 0.4;
-  hold.at = e.timeStamp;
-  hold.px = e.clientX;
-  cur = goal = reach(hold.from - (e.clientX - hold.x));
-  dirty = true;
-});
-const letGo = () => {
-  if (hold && dragged) goTo(nearest(cur - clamp(hold.v * 260, -unit * 2.4, unit * 2.4)));
-  hold = null;
-};
-addEventListener("pointerup", letGo);
-addEventListener("pointercancel", letGo);
-ribbon.addEventListener("wheel", (e) => {
-  e.preventDefault();
-  hush();
-  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-  goal = reach(goal + d * (e.deltaMode ? 30 : 1));
-  dirty = true;
-  clearTimeout(rest);
-  rest = setTimeout(() => goTo(nearest(goal)), 180);
-}, { passive: false });
-addEventListener("keydown", (e) => {
-  if (!cards.length || document.querySelector("dialog[open]")) return;
-  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-  if (step) { hush(); goTo(nearest(goal) + step); }
-});
+const settled = (el) => (el.tagName === "VIDEO"
+  ? new Promise((ok) => { if (el.readyState) ok(); else { el.onloadedmetadata = el.onerror = ok; setTimeout(ok, 3000); } })
+  : el.decode().catch(() => {}));
+const ratioOf = (el) => (el.videoWidth || el.naturalWidth || 3) / (el.videoHeight || el.naturalHeight || 4);
 
 // =====================================================================
 //  A moment, unfolded like a comic strip
 // =====================================================================
-let open = null, beat = 0;
+let open = null, beat = 0, turn = () => {};
 
 // the row split that shows the photos largest
 function rows(ratios, W, H, gap) {
@@ -459,45 +395,56 @@ function rows(ratios, W, H, gap) {
   return out;
 }
 
-function arrange(first) {
-  if (!open) return;
-  const box = $("#s-row"), W = box.clientWidth, H = box.clientHeight, panels = [...box.children];
-  const ratios = open.items.map((i) => memories[i].ratio);
+function arrange(from) {
+  if (!open || !strip.open) return;
+  const box = $("#s-row"), W = box.clientWidth, H = box.clientHeight, corner = box.getBoundingClientRect();
   const at = beat
-    ? ratios.map((r) => { const h = Math.min(H, W / r); return [(W - r * h) / 2, (H - h) / 2, r * h, h]; })
-    : rows(ratios, W, H, 12);
-  panels.forEach((p, k) => {
+    ? open.ratios.map((r) => { const h = Math.min(H, W / r); return [(W - r * h) / 2, (H - h) / 2, r * h, h]; })
+    : rows(open.ratios, W, H, 12);
+  [...box.children].forEach((p, k) => {
     const [x, y, w, h] = at[k];
     Object.assign(p.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
-    if (first && !still) {
+    if (from && !still) {
+      const dx = from[0] - corner.left - x - w / 2, dy = from[1] - corner.top - y - h / 2;
       p.animate([
-        { transform: `translate(${W / 2 - x - w / 2}px, ${H / 2 - y - h / 2}px) rotate(${(k % 2 ? 1 : -1) * (3 + k)}deg) scale(.8)`, opacity: k ? 0.9 : 1 },
+        { transform: `translate(${dx}px, ${dy}px) rotate(${(k % 2 ? 1 : -1) * 14}deg) scale(.04)`, opacity: 0 },
+        { opacity: 1, offset: 0.3 },
         { transform: "none", opacity: 1 },
-      ], { duration: 620, delay: 180 + k * 130, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      ], { duration: 760, delay: k * 120, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
     }
   });
 }
 addEventListener("resize", () => arrange());
 
-function unfold(moment) {
-  open = moment;
-  $("#s-text").textContent = moment.text;
-  $("#s-date").textContent = when(moment.date);
-  $("#s-row").replaceChildren(...moment.items.map((i, k) => {
-    const b = document.createElement("button"), img = new Image();
+async function unfold(o, next, from) {
+  stopMoving();
+  const panels = o.items.map((i, k) => {
+    const b = document.createElement("button"), m = memories[i], el = document.createElement(isFilm(m) ? "video" : "img");
     b.type = "button";
-    b.style.zIndex = moment.items.length - k;
-    img.src = memories[i].url;
-    img.alt = `${memories[i].text || "사진"} ${k + 1}`;
-    b.append(img);
-    b.addEventListener("click", () => { if (beat) stopMoving(); else show(i); });
+    b.style.zIndex = o.items.length - k;
+    if (isFilm(m)) { el.muted = el.loop = el.playsInline = el.autoplay = true; b.setAttribute("aria-label", m.text || "영상"); }
+    else el.alt = `${m.text || "사진"} ${k + 1}`;
+    el.src = m.url;
+    b.append(el);
+    if (!o.same && m.text) { const s = document.createElement("span"); s.textContent = m.text; b.append(s); }
+    const n = o.items.length;
+    const near = (j) => show(o.items[(j + n) % n], (d) => near(((j + n) % n) + d));
+    b.addEventListener("click", () => { if (beat) stopMoving(); else near(k); });
     return b;
-  }));
-  strip.showModal();
-  arrange(true);
+  });
+  await Promise.all(panels.map((b) => settled(b.firstChild)));
+  open = { ratios: panels.map((b) => ratioOf(b.firstChild)) };
+  turn = next;
+  $("#s-text").textContent = o.text;
+  $("#s-date").textContent = when(o.date);
+  $("#s-row").replaceChildren(...panels);
+  if (view.open) view.close();
+  if (!strip.open) strip.showModal();
+  arrange(from || [innerWidth / 2, innerHeight / 2]);
 }
 
 function stopMoving() {
+  if (!beat) return;
   clearTimeout(beat);
   beat = 0;
   strip.classList.remove("moving");
@@ -520,16 +467,18 @@ function move() {
   arrange();
 }
 $("#s-play").addEventListener("click", () => (beat ? stopMoving() : move()));
-strip.addEventListener("close", () => { stopMoving(); open = null; });
+strip.addEventListener("close", () => { if (!strip.open) { stopMoving(); $("#s-row").replaceChildren(); open = null; } });
 
 // =====================================================================
 //  One photo, up close
 // =====================================================================
-let at = 0;
+let at = 0, step = () => {};
 const stopFilm = () => { const v = $("#v-vid"); if (v.src) { v.pause(); v.removeAttribute("src"); v.load(); } };
 
-function show(i) {
+// next(±1) says what comes before and after; without it, the whole album does
+async function show(i, next, from) {
   at = (i + memories.length) % memories.length;
+  step = next || ((d) => show(at + d));
   const m = memories[at], img = $("#v-img"), vid = $("#v-vid"), film = isFilm(m);
   img.hidden = film;
   vid.hidden = !film;
@@ -544,25 +493,93 @@ function show(i) {
   }
   $("#v-text").textContent = m.text;
   $("#v-date").textContent = when(m.date);
+  if (from) await settled(film ? vid : img);
   if (!view.open) view.showModal();
+  if (from && !still) {
+    const f = $("#view figure"), r = f.getBoundingClientRect();
+    f.animate([
+      { transform: `translate(${from[0] - r.left - r.width / 2}px, ${from[1] - r.top - r.height / 2}px) scale(.03)`, opacity: 0 },
+      { opacity: 1, offset: 0.3 },
+      { transform: "none", opacity: 1 },
+    ], { duration: 720, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
 }
 
-async function wake(items) {
-  memories = items.map((m) => ({ ...m, url: URL.createObjectURL(m.blob) }));
-  await Promise.all(memories.map(thumb));
-  $("#gate").hidden = true;
-  $("#title").hidden = false;
-  $("#all").hidden = false;
-  ribbon.hidden = false;
-  document.body.className = "awake";
-  bloomGoal = 1;
-  fillSky();
-  setTimeout(hush, 9000);
+// =====================================================================
+//  Changing the words (only where the owner's key is)
+// =====================================================================
+let unsaved = false;
 
-  // the houses light up too, starting around the two of them
-  glassEls.map((_, i) => i).sort((a, b) => Math.abs(windowsAt[a].x - 800) - Math.abs(windowsAt[b].x - 800))
-    .forEach((w, k) => setTimeout(() => glassEls[w].classList.add("on"), 300 + k * 90));
+function listWords() {
+  $("#e-list").replaceChildren(...memories.map((m, i) => {
+    const li = document.createElement("li"), pic = document.createElement(isFilm(m) ? "video" : "img");
+    if (isFilm(m)) { pic.muted = true; pic.preload = "metadata"; pic.src = m.url + "#t=0.1"; } else { pic.src = m.url; pic.alt = ""; }
+    const field = (type, value, label) => {
+      const f = document.createElement("input");
+      f.type = type;
+      f.value = value || "";
+      f.setAttribute("aria-label", `${i + 1}번째 사진 ${label}`);
+      f.addEventListener("input", () => { unsaved = true; });
+      return f;
+    };
+    const text = field("text", m.text, "글"), date = field("date", m.date, "날짜");
+    text.placeholder = "사진 아래에 보일 글";
+    const box = document.createElement("div");
+    box.append(text, date);
+    if (i) {
+      const tie = document.createElement("label"), c = document.createElement("input");
+      c.type = "checkbox";
+      c.checked = together(memories[i - 1], m);
+      c.addEventListener("change", () => { unsaved = true; });
+      tie.append(c, "위 사진이랑 한 묶음");
+      box.append(tie);
+    }
+    li.append(pic, box);
+    return li;
+  }));
+}
 
+function openWords(i) {
+  if (!unsaved) listWords();
+  $("#e-say").textContent = "";
+  if (view.open) view.close();
+  if (strip.open) strip.close();
+  edit.showModal();
+  const row = $("#e-list").children[i || 0];
+  row.scrollIntoView({ block: i ? "center" : "start" });
+  row.querySelector("input").focus({ preventScroll: true });
+}
+$("#pen").addEventListener("click", () => openWords());
+$("#v-pen").addEventListener("click", () => openWords(at));
+
+$("#edit form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  let group = 0;
+  const fresh = memories.map((m, i) => {
+    const row = $("#e-list").children[i], tie = row.querySelector("[type=checkbox]");
+    if (!tie || !tie.checked) group++;
+    return { ...m, text: row.querySelector("[type=text]").value.trim(), date: row.querySelector("[type=date]").value, group };
+  });
+  const save = $("#e-save"), tell = (t) => { $("#e-say").textContent = t; };
+  save.disabled = true;
+  tell("저장하는 중…");
+  try {
+    await Words.save(fresh, albumId, word);
+    memories = fresh;
+    unsaved = false;
+    fillSky();
+    fillGrid();
+    tell("저장했어. 다른 사람 화면에는 1~2분 뒤에 바뀌어.");
+  } catch (err) {
+    tell({ 401: "열쇠가 만료됐거나 틀렸어. 앨범 만들기 페이지에서 새 열쇠를 넣어줘.",
+      403: "이 열쇠로는 저장할 수 없어. 열쇠를 만들 때 juno0304.github.io 저장소를 골랐는지, Contents가 Read and write인지 확인해줘.",
+      404: "이 열쇠로는 저장할 수 없어. 열쇠를 만들 때 juno0304.github.io 저장소를 골랐는지, Contents가 Read and write인지 확인해줘.",
+      409: "다른 곳에서 먼저 저장했어. 저장을 한 번 더 눌러줘." }[err.status] || "저장하지 못했어. 인터넷 연결을 확인하고 다시 눌러줘. 적은 글은 그대로 있어.");
+  } finally { save.disabled = false; }
+});
+addEventListener("beforeunload", (e) => { if (unsaved) e.preventDefault(); });
+
+function fillGrid() {
   $("#grid-items").replaceChildren(...memories.map((m, i) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -575,26 +592,49 @@ async function wake(items) {
   }));
 }
 
+function wake(items) {
+  memories = items.map((m) => ({ ...m, url: URL.createObjectURL(m.blob) }));
+  $("#gate").hidden = true;
+  $("#title").hidden = false;
+  $("#all").hidden = false;
+  $("#pen").hidden = $("#v-pen").hidden = !(Words.key() && word);
+  ribbon.hidden = false;
+  document.body.className = "awake";
+  bloomGoal = 1;
+  dirty = true;
+  fillSky();
+  fillGrid();
+  setTimeout(hush, 9000);
+
+  // the houses light up too, starting around the two of them
+  glassEls.map((_, i) => i).sort((a, b) => Math.abs(windowsAt[a].x - 800) - Math.abs(windowsAt[b].x - 800))
+    .forEach((w, k) => setTimeout(() => glassEls[w].classList.add("on"), 300 + k * 90));
+}
+
 $("#all").addEventListener("click", () => grid.showModal());
-$(".prev").addEventListener("click", () => show(at - 1));
-$(".next").addEventListener("click", () => show(at + 1));
 document.querySelectorAll("dialog").forEach((d) => {
   d.querySelector(".close").addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => { if (e.target === d || e.target.id === "grid-items" || e.target.id === "s-row") d.close(); });
 });
-view.addEventListener("close", stopFilm);
-view.addEventListener("keydown", (e) => {
-  if (e.target.id === "v-vid") return; // the arrows move through the film there
-  if (e.key === "ArrowLeft") show(at - 1);
-  if (e.key === "ArrowRight") show(at + 1);
-});
-let touchX = null;
-view.addEventListener("touchstart", (e) => { touchX = e.target.id === "v-vid" ? null : e.touches[0].clientX; }, { passive: true });
-view.addEventListener("touchend", (e) => {
-  if (touchX === null) return;
-  const dx = e.changedTouches[0].clientX - touchX;
-  if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
-});
+view.addEventListener("close", () => { if (!view.open) stopFilm(); });
+
+// arrows, arrow keys and swipes all do the same thing
+for (const [d, go] of [[view, (n) => step(n)], [strip, (n) => turn(n)]]) {
+  let touchX = null;
+  d.querySelector(".prev").addEventListener("click", () => go(-1));
+  d.querySelector(".next").addEventListener("click", () => go(1));
+  d.addEventListener("keydown", (e) => {
+    if (e.target.id === "v-vid") return; // the arrows move through the film there
+    if (e.key === "ArrowLeft") go(-1);
+    if (e.key === "ArrowRight") go(1);
+  });
+  d.addEventListener("touchstart", (e) => { touchX = e.target.id === "v-vid" ? null : e.touches[0].clientX; }, { passive: true });
+  d.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  });
+}
 
 $("#gate").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -605,10 +645,12 @@ $("#gate").addEventListener("submit", async (e) => {
     const r = await fetch("album.bin", { cache: "no-cache" });
     if (!r.ok) { msg.textContent = "아직 사진이 없어. 앨범을 먼저 만들어줘."; return; }
     let items;
-    try { items = await Lock.open(await r.arrayBuffer(), $("#pass").value); }
+    const album = await r.arrayBuffer(), pass = $("#pass").value;
+    try { items = await Lock.open(album, pass); }
     catch (err) { msg.textContent = "그 말이 아니야. 다시 한번 떠올려봐."; $("#pass").select(); return; }
     $("#pass").value = "";
-    await wake(items);
+    [albumId, word] = [Lock.id(album), pass];
+    wake(await Words.apply(items, albumId, pass));
   } catch (err) {
     msg.textContent = "사진을 불러오지 못했어. 인터넷 연결을 확인하고 다시 눌러줘.";
   } finally {

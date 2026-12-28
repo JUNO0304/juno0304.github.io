@@ -89,7 +89,7 @@ def stamped(s, folder=ROOT):
     def one(m):
         text = (folder / m.group(2).lstrip("/")).read_text(encoding="utf-8")
         return f'{m.group(1)}{m.group(2)}?v={hashlib.sha256(text.encode()).hexdigest()[:8]}"'
-    return re.sub(r'((?:src|href)=")((?:/|\.\./)?(?:script|village|lock|style)\.(?:js|css))(?:\?v=\w+)?"', one, s)
+    return re.sub(r'((?:src|href)=")((?:/|\.\./)?(?:script|village|lock|words|style)\.(?:js|css))(?:\?v=\w+)?"', one, s)
 
 
 def attr(route, name):
