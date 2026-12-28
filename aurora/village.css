@@ -62,7 +62,7 @@ dialog::backdrop { background: radial-gradient(circle at 50% 45%, rgba(92, 56, 2
 #view[open] { display: grid; place-items: center; }
 #view figure { margin: 0; padding: 14px 14px 0; background: #fffaf0; border-radius: 3px; max-width: min(88vw, 900px); box-shadow: 0 0 90px rgba(255, 196, 110, 0.38), 0 20px 50px rgba(0, 0, 0, 0.5); animation: glow-in 0.7s ease; }
 @keyframes glow-in { from { transform: translateY(14px); } }
-#view img { display: block; max-width: 100%; max-height: min(68vh, 760px); margin: 0 auto; }
+#view img, #view video { display: block; max-width: 100%; max-height: min(68vh, 760px); margin: 0 auto; }
 figcaption { padding: 12px 4px 16px; font: 700 24px/1.35 "Gaegu", cursive; word-break: keep-all; max-width: 34em; }
 figcaption time { display: block; font: 15px/1.6 "Gowun Batang", serif; color: #8a6b48; }
 .nav, .close { position: absolute; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255, 250, 240, 0.14); cursor: pointer; }
@@ -77,7 +77,7 @@ figcaption time { display: block; font: 15px/1.6 "Gowun Batang", serif; color: #
 #grid-items { columns: 4 220px; column-gap: 16px; max-width: 1180px; margin: 0 auto; padding: 76px 20px 40px; }
 #grid-items button { display: block; width: 100%; break-inside: avoid; margin: 0 0 16px; padding: 7px; border: 0; border-radius: 3px; background: #fffaf0; cursor: pointer; }
 #grid-items button:hover { box-shadow: 0 0 34px rgba(255, 206, 128, 0.6); }
-#grid-items img { display: block; width: 100%; }
+#grid-items img, #grid-items video { display: block; width: 100%; pointer-events: none; }
 @media (max-width: 700px) {
   main { padding-top: 13vh; }
   .nav { top: auto; bottom: 18px; }

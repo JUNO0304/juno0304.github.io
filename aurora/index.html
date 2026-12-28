@@ -24,7 +24,7 @@
       <h1>마을이 잠들어 있어</h1>
       <label for="pass">둘만 아는 말을 적으면 불이 켜져</label>
       <div class="row">
-        <input id="pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <input id="pass" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
         <button type="submit">불 켜기</button>
       </div>
       <p id="msg" role="status"></p>
@@ -41,6 +41,7 @@
   <dialog id="view" aria-label="사진">
     <figure>
       <img id="v-img" alt="">
+      <video id="v-vid" controls loop muted playsinline hidden></video>
       <figcaption><time id="v-date"></time><span id="v-text"></span></figcaption>
     </figure>
     <button class="nav prev" type="button" aria-label="이전 사진"></button>

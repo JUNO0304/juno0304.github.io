@@ -24,13 +24,13 @@
     .file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
     .plain { background: none; color: #eaf1ff; border: 1px solid #6f83b8; padding: 9px 12px; font-weight: 400; font-size: 15px; }
     .plain:hover { background: #1b2a56; }
-    input[type=text], input[type=date], input[type=password] { width: 100%; font: 16px/1.3 "Gowun Batang", serif; color: #eaf1ff; background: #14204a; border: 1px solid #6f83b8; border-radius: 8px; padding: 10px 12px; color-scheme: dark; }
+    input[type=text], input[type=date] { width: 100%; font: 16px/1.3 "Gowun Batang", serif; color: #eaf1ff; background: #14204a; border: 1px solid #6f83b8; border-radius: 8px; padding: 10px 12px; color-scheme: dark; }
     #drop { border: 2px dashed #6f83b8; border-radius: 12px; padding: 26px 20px; text-align: center; }
     #drop.over { background: #1b2a56; }
     #drop p { margin: 12px 0 0; font-size: 15px; }
     ol { list-style: none; margin: 18px 0 0; padding: 0; }
     li.item { display: grid; grid-template-columns: 110px 1fr auto; gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid #2a3a6c; }
-    li.item img { width: 110px; height: 110px; object-fit: cover; border-radius: 4px; background: #14204a; }
+    li.item img, li.item video { width: 110px; height: 110px; object-fit: cover; border-radius: 4px; background: #14204a; }
     li.item .fields { display: grid; gap: 8px; }
     li.item .tools { display: grid; gap: 6px; }
     .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
@@ -40,7 +40,7 @@
     details .two { margin-top: 12px; align-items: end; }
     .steps { list-style: decimal; padding-left: 22px; }
     .steps li { margin-bottom: 8px; }
-    @media (max-width: 560px) { li.item { grid-template-columns: 84px 1fr; } li.item img { width: 84px; height: 84px; } li.item .tools { grid-column: 2; display: flex; } .two { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { li.item { grid-template-columns: 84px 1fr; } li.item img, li.item video { width: 84px; height: 84px; } li.item .tools { grid-column: 2; display: flex; } .two { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -50,16 +50,16 @@
 
   <h2>1. 사진 고르기</h2>
   <div id="drop">
-    <label class="file">사진 고르기<input id="files" type="file" accept="image/*" multiple></label>
-    <p>여기로 끌어다 놓아도 돼. 찍은 위치 같은 숨은 정보는 자동으로 지워져.</p>
+    <label class="file">사진 고르기<input id="files" type="file" accept="image/*,video/mp4,video/webm" multiple></label>
+    <p>여기로 끌어다 놓아도 돼. 사진에 숨은 위치 정보는 자동으로 지워져. 짧은 영상(mp4)은 원본 그대로 들어가.</p>
   </div>
   <ol id="list"></ol>
 
   <h2>2. 둘만 아는 비밀번호</h2>
   <p>12자 이상, 둘만 알 만한 문장이 좋아. 처음 만난 날짜나 이름처럼 남이 맞힐 수 있는 건 피하고. 잊어버리면 아무도 못 열어.</p>
   <div class="two">
-    <label><span>비밀번호</span><input id="p1" type="password" autocomplete="new-password"></label>
-    <label><span>한 번 더</span><input id="p2" type="password" autocomplete="new-password"></label>
+    <label><span>비밀번호</span><input id="p1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <label><span>한 번 더</span><input id="p2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   </div>
   <button id="make" type="button" disabled>잠긴 앨범 만들기</button>
   <p id="say" role="status"></p>
@@ -75,7 +75,7 @@
   <details>
     <summary>이미 올린 앨범에 사진을 더하거나 빼고 싶어</summary>
     <div class="two">
-      <label><span>지금 앨범의 비밀번호</span><input id="old" type="password" autocomplete="off"></label>
+      <label><span>지금 앨범의 비밀번호</span><input id="old" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <button id="load" type="button">앨범 불러오기</button>
     </div>
   </details>
@@ -93,9 +93,9 @@ function draw() {
   $("#list").replaceChildren(...items.map((it, i) => {
     const li = document.createElement("li");
     li.className = "item";
-    const img = new Image();
-    img.src = it.url;
-    img.alt = "";
+    const img = document.createElement(it.blob.type.startsWith("video/") ? "video" : "img");
+    if (img.tagName === "VIDEO") { img.muted = true; img.preload = "metadata"; img.src = it.url + "#t=0.1"; }
+    else { img.src = it.url; img.alt = ""; }
     const f = document.createElement("div");
     f.className = "fields";
     const date = document.createElement("input");
@@ -127,20 +127,36 @@ async function shrink(file) {
   return new Promise((ok) => c.toBlob(ok, "image/webp", 0.84));
 }
 
+// a film goes in as it is, once we know this browser can play it
+const film = (file) => new Promise((ok, no) => {
+  const v = document.createElement("video"), url = URL.createObjectURL(file);
+  v.preload = "metadata";
+  v.onloadedmetadata = () => { URL.revokeObjectURL(url); v.videoWidth ? ok(file.slice(0, file.size, file.type)) : no(); };
+  v.onerror = () => { URL.revokeObjectURL(url); no(); };
+  v.src = url;
+});
+
+// "03_2026-12-25_커플티.jpg" already says when and what
+function named(file) {
+  const m = file.name.match(/^(?:\d+_)?(\d{4}-\d{2}-\d{2}|날짜모름)_(.+?)(?:_\d+)?\.\w+$/);
+  if (m) return { date: m[1] === "날짜모름" ? "" : m[1], text: m[2].replace(/_/g, " ").normalize("NFC") };
+  const d = new Date(file.lastModified);
+  return { date: [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"), text: "" };
+}
+
 async function add(files) {
+  files.sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));
   const bad = [];
   let n = 0;
   for (const f of files) {
     say(`사진 준비 중… ${++n} / ${files.length}`);
     try {
-      const blob = await shrink(f);
-      const d = new Date(f.lastModified);
-      const date = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
-      items.push({ blob, url: URL.createObjectURL(blob), date, text: "" });
+      const blob = await (f.type.startsWith("video/") ? film(f) : shrink(f));
+      items.push({ blob, url: URL.createObjectURL(blob), ...named(f) });
     } catch (e) { bad.push(f.name); }
   }
   draw();
-  say(bad.length ? `이 파일은 열 수 없었어: ${bad.join(", ")}. 아이폰 HEIC 사진이면 JPG로 바꿔서 다시 넣어줘.` : `사진 ${items.length}장이 준비됐어. 날짜는 파일 기준이라 틀릴 수 있으니 확인해줘.`);
+  say(bad.length ? `이 파일은 열 수 없었어: ${bad.join(", ")}. 아이폰 HEIC 사진이면 JPG로 바꿔서 다시 넣어줘.` : `${items.length}개가 준비됐어. 날짜와 이야기를 확인하고 마음대로 고쳐줘.`);
 }
 
 $("#files").onchange = (e) => { add([...e.target.files]); e.target.value = ""; };

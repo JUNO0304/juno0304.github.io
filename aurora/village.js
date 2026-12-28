@@ -263,11 +263,24 @@ let memories = [];
 const view = $("#view"), grid = $("#grid");
 let at = 0;
 
+const isFilm = (m) => m.blob.type.startsWith("video/");
+const stopFilm = () => { const v = $("#v-vid"); if (v.src) { v.pause(); v.removeAttribute("src"); v.load(); } };
+
 function show(i) {
   at = (i + memories.length) % memories.length;
   const m = memories[at];
-  $("#v-img").src = m.url;
-  $("#v-img").alt = m.text || "사진";
+  const img = $("#v-img"), vid = $("#v-vid"), film = isFilm(m);
+  img.hidden = film;
+  vid.hidden = !film;
+  if (film) {
+    vid.src = m.url;
+    vid.setAttribute("aria-label", m.text || "영상");
+    if (!still) vid.play().catch(() => {});
+  } else {
+    stopFilm();
+    img.src = m.url;
+    img.alt = m.text || "사진";
+  }
   $("#v-text").textContent = m.text;
   const d = /^\d{4}-\d{2}-\d{2}$/.test(m.date) ? m.date.split("-").map(Number) : null;
   $("#v-date").textContent = d ? `${d[0]}년 ${d[1]}월 ${d[2]}일` : m.date;
@@ -304,10 +317,10 @@ function wake(items) {
   $("#grid-items").replaceChildren(...memories.map((m, i) => {
     const b = document.createElement("button");
     b.type = "button";
-    const img = new Image();
-    img.src = m.url;
-    img.alt = m.text || `사진 ${i + 1}`;
-    b.append(img);
+    const el = document.createElement(isFilm(m) ? "video" : "img");
+    if (isFilm(m)) { el.muted = true; el.playsInline = true; el.preload = "metadata"; el.src = m.url + "#t=0.1"; b.setAttribute("aria-label", m.text || `영상 ${i + 1}`); }
+    else { el.src = m.url; el.alt = m.text || `사진 ${i + 1}`; }
+    b.append(el);
     b.addEventListener("click", () => show(i));
     return b;
   }));
@@ -320,13 +333,16 @@ document.querySelectorAll("dialog").forEach((d) => {
   d.querySelector(".close").addEventListener("click", () => d.close());
   d.addEventListener("click", (e) => { if (e.target === d || e.target.id === "grid-items") d.close(); });
 });
+view.addEventListener("close", stopFilm);
 view.addEventListener("keydown", (e) => {
+  if (e.target.id === "v-vid") return; // the arrows move through the film there
   if (e.key === "ArrowLeft") show(at - 1);
   if (e.key === "ArrowRight") show(at + 1);
 });
 let touchX = null;
-view.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+view.addEventListener("touchstart", (e) => { touchX = e.target.id === "v-vid" ? null : e.touches[0].clientX; }, { passive: true });
 view.addEventListener("touchend", (e) => {
+  if (touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX;
   if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
 });

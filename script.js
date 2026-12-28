@@ -293,7 +293,7 @@ $("#roll").hidden = false;
 const searchInput = $("#search-input");
 const resultsEl = $("#search-results");
 const BLOCKS = "h1, h2, h3, h4, p, li, dd, dt, td, th, figcaption, .cap, .code-name, pre code, .resume-row";
-const DOOR = "585579aed1c5241bcec5569704f0863f09f42a230a3329daf11e8314025a0e28";
+const DOOR = "b5e0b0dec4a0a978dd1c01354a915c6ef56d2678bd24062eb240768be7bb048c";
 let index = [];
 let indexLoad = null;
 let active = -1;
@@ -310,8 +310,8 @@ function loadIndex() {
 }
 
 async function isDoor(q) {
-  if (!/^\d{4}$/.test(q) || !window.crypto || !crypto.subtle) return false;
-  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(q)));
+  if (q.length < 2 || !window.crypto || !crypto.subtle) return false;
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(q.normalize("NFC"))));
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("") === DOOR;
 }
 
