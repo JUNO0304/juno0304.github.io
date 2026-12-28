@@ -82,5 +82,17 @@
   <script src="lock.js?v=f5df127b"></script>
   <script src="words.js?v=f562ffe9"></script>
   <script src="village.js?v=31bbd430"></script>
+  <script>
+    // Browsers keep this page for ten minutes. Ask for the newest one, and if this
+    // copy is older, start again (once per version, and never after the sky is awake).
+    fetch(location.pathname, { cache: "no-cache" }).then((r) => (r.ok ? r.text() : "")).then((page) => {
+      const parts = (html) => (html.match(/\w+\.(?:js|css)\?v=\w+/g) || []).join();
+      const newest = parts(page), here = parts([...document.querySelectorAll("script[src], link[href]")].map((e) => e.outerHTML).join());
+      if (!newest || newest.split(",").every((x) => here.includes(x)) || document.body.className === "awake") return;
+      if (sessionStorage.getItem("fresh") === newest) return;
+      sessionStorage.setItem("fresh", newest);
+      location.reload();
+    }).catch(() => {});
+  </script>
 </body>
 </html>
