@@ -280,7 +280,7 @@ table.proto { width: 100%; border-collapse: collapse; font-size: 15px; backgroun
 
 /* ---------- Photos, kitchen ---------- */
 .prints { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
-.print { padding: 8px 8px 0; background: var(--card); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--line); text-align: left; cursor: zoom-in; }
+.print { display: flex; flex-direction: column; padding: 8px 8px 0; background: var(--card); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--line); text-align: left; cursor: zoom-in; }
 .print:hover { background: var(--gold); }
 .print img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .print .cap { display: block; padding: 8px 2px 10px; font: 20px/1.25 var(--pixel); }

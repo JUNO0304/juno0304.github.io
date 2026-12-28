@@ -8,12 +8,12 @@ const evidence = [
   { src: "bridge-dusk.webp",    cap: "Evening run over the campus bridge" },
   { src: "block-u-seat.webp",   cap: "Claimed the Block U" },
   { src: "virtual-shades.webp", cap: "Testing some virtual shades" },
-  { src: "trailhead.webp",      cap: "Trailhead, pre-hike" },
-  { src: "block-u-crew.webp",   cap: "The crew, after dark" },
+  { src: "anechoic-peace.webp", cap: "Inside an anechoic chamber" },
   { src: "conan.webp",          cap: "Weekend reading" },
   { src: "river-night.webp",    cap: "Night walk by the river", pos: "30% 40%" },
-  { src: "headband.webp",       cap: "Post-workout check-in" },
+  { src: "cafe-glasses.webp",   cap: "Cafe hours", pos: "50% 45%" },
   { src: "golden-hour.webp",    cap: "Golden hour in Salt Lake" },
+  { src: "anechoic-thumbs-up.webp", cap: "Zero echo. Approved." },
   { src: "army-recon.webp",     cap: "ROK Army recon unit" },
 ];
 
@@ -23,6 +23,12 @@ const kitchen = [
   { src: "food-shrimp-pasta.webp",   cap: "Shrimp tomato pasta" },
   { src: "food-braised-pork.webp",   cap: "Braised pork belly, egg, rice" },
   { src: "food-cream-pasta.webp",    cap: "Spinach & mushroom cream pasta" },
+  { src: "food-mille-feuille-nabe.webp", cap: "Mille-feuille nabe, before the boil" },
+  { src: "food-chicken-sprouts.webp", cap: "Chicken with bean sprouts & carrots" },
+  { src: "food-caprese-chicks.webp", cap: "Caprese chicks" },
+  { src: "food-garlic-shrimp.webp",  cap: "Garlic shrimp with tomatoes" },
+  { src: "food-mushroom-soup.webp",  cap: "Cream of mushroom soup" },
+  { src: "food-dinner-spread.webp",  cap: "All of it on one table" },
 ];
 
 // =====================================================================
