@@ -29,6 +29,7 @@ const kitchen = [
   { src: "food-garlic-shrimp.webp",  cap: "Garlic shrimp with tomatoes" },
   { src: "food-mushroom-soup.webp",  cap: "Cream of mushroom soup" },
   { src: "food-dinner-spread.webp",  cap: "All of it on one table" },
+  { src: "drink-hot-chocolate.webp", cap: "Hot chocolate (I can't take credit for the cake)" },
 ];
 
 // =====================================================================
