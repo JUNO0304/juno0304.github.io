@@ -26,7 +26,7 @@ const kitchen = [
   { src: "food-mille-feuille-nabe.webp", cap: "Mille-feuille nabe, before the boil" },
   { src: "food-chicken-sprouts.webp", cap: "Chicken with bean sprouts & carrots" },
   { src: "food-caprese-chicks.webp", cap: "Caprese chicks" },
-  { src: "food-garlic-shrimp.webp",  cap: "Garlic shrimp with tomatoes" },
+  { src: "food-garlic-shrimp.webp",  cap: "Gambas al ajillo with tomatoes" },
   { src: "food-mushroom-soup.webp",  cap: "Cream of mushroom soup" },
   { src: "food-dinner-spread.webp",  cap: "All of it on one table" },
   { src: "drink-hot-chocolate.webp", cap: "Hot chocolate (I can't take credit for the cake)" },
