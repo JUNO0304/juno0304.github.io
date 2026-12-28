@@ -1,4 +1,4 @@
-// A snowy village under the northern lights. Every lit window holds a photo.
+// A snowy village under the northern lights. The photos ride on the aurora.
 const $ = (s) => document.querySelector(s);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let seed = 7;
@@ -138,7 +138,7 @@ addEventListener("resize", centre);
 //  Sky (WebGL): stars and curtains of light
 // =====================================================================
 const FRAG = `precision highp float;
-uniform vec2 res; uniform float t, bloom;
+uniform vec2 res; uniform float t, bloom, shift;
 float hash(float n){ return fract(sin(n) * 43758.5453); }
 float hash2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n1(float x){ float i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(hash(i), hash(i+1.), f); }
@@ -162,6 +162,18 @@ vec3 curtain(vec2 p, float k, float base, float amp, float speed, float tall){
   return c * a;
 }
 
+// the river the photos ride on; same curve as wave() below
+vec3 river(vec2 p){
+  float x = p.x + shift;
+  float h = p.y - (.61 + .045 * sin(x * 1.9 + t * .22) + .018 * sin(x * 4.3 - t * .31) - .13);
+  float rays = .55 + .45 * n2(vec2(x * 34., t * .16)) + .35 * (n1(x * 9. + t * .1) - .5);
+  float a = smoothstep(-.05, .03, h) * exp(-max(h, 0.) / (.15 + .09 * n1(x * 2.4 + t * .05))) * rays;
+  float up = clamp(h / .42, 0., 1.);
+  vec3 c = mix(vec3(.3, 1., .6), vec3(.12, .8, .8), smoothstep(0., .45, up));
+  c = mix(c, vec3(.55, .32, .95), smoothstep(.35, 1., up));
+  return c * a;
+}
+
 void main(){
   vec2 uv = gl_FragCoord.xy / res;
   vec2 p = vec2((uv.x - .5) * res.x / res.y, uv.y);
@@ -170,9 +182,10 @@ void main(){
   vec2 id = floor(g); float r = hash2(id);
   if (r > .985) { float d = length(fract(g) - .5 - .25 * (vec2(hash2(id + 3.), hash2(id + 9.)) - .5));
     col += vec3(.85, .92, 1.) * smoothstep(.34, 0., d) * (.45 + .55 * sin(t * (1. + 3. * hash2(id + 5.)) + r * 900.)) * smoothstep(.985, 1., r) * 1.5; }
-  vec3 a = curtain(p, 1., .50, .10, .045, .20) * 1.05
-         + curtain(p, 4., .62, .13, .032, .24) * .8
-         + curtain(p, 9., .43, .07, .060, .13) * .55;
+  vec2 q = p + vec2(shift * .3, 0.);
+  vec3 a = curtain(q, 1., .50, .10, .045, .20) * .6
+         + curtain(q, 4., .66, .13, .032, .24) * .7
+         + river(p) * .95;
   // soft glow the curtains leave in the air
   float haze = exp(-pow((uv.y - .56) * 2.7, 2.)) * (.6 + .4 * n1(p.x * 1.3 + t * .05));
   a += vec3(.06, .30, .24) * haze * .55;
@@ -184,7 +197,7 @@ void main(){
 const sky = $("#sky");
 const gl = sky.getContext("webgl", { antialias: false, alpha: false });
 let draw = null;
-let bloom = 0, bloomGoal = 0, last = 0;
+let bloom = 0, bloomGoal = 0, last = 0, clock = 0;
 if (gl) {
   const sh = (type, src) => {
     const o = gl.createShader(type);
@@ -204,11 +217,12 @@ if (gl) {
   gl.bindAttribLocation(prog, 0, "a");
   gl.vertexAttribPointer(gl.getAttribLocation(prog, "a"), 2, gl.FLOAT, false, 0, 0);
   const U = (n) => gl.getUniformLocation(prog, n);
-  const uRes = U("res"), uT = U("t"), uB = U("bloom");
+  const uRes = U("res"), uT = U("t"), uB = U("bloom"), uS = U("shift");
   draw = (time) => {
     gl.uniform2f(uRes, sky.width, sky.height);
     gl.uniform1f(uT, time + 40);
     gl.uniform1f(uB, bloom);
+    gl.uniform1f(uS, cards.length ? cur / innerHeight : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 } else {
@@ -227,10 +241,9 @@ function size() {
   snow.height = innerHeight;
   const n = Math.round(Math.min(innerWidth * innerHeight / 9000, 150));
   flakes = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() ** 3 * 2.6, s: Math.random() * 6.3 }));
-  if (draw) draw(last);
+  dirty = true;
 }
 addEventListener("resize", size);
-size();
 
 function snowfall(time) {
   sc.clearRect(0, 0, snow.width, snow.height);
@@ -246,30 +259,278 @@ function snowfall(time) {
 }
 
 function frame(ms) {
-  const time = ms / 1000;
-  bloom += (bloomGoal - bloom) * (1 - Math.exp(-Math.min(time - last, 0.1) / 1.8));
-  last = time;
-  if (draw) draw(time);
-  snowfall(time);
   requestAnimationFrame(frame);
+  const dt = Math.min(ms / 1000 - last, 0.1);
+  last = ms / 1000;
+  if (still) { // no drifting: draw only when something was moved
+    if (!dirty) return;
+    dirty = false;
+    bloom = bloomGoal;
+    cur = goal;
+  } else {
+    clock = last;
+    bloom += (bloomGoal - bloom) * (1 - Math.exp(-dt / 1.8));
+    cur += (goal - cur) * (1 - Math.exp(-dt * 7));
+  }
+  float(clock + 40);
+  if (draw) draw(clock);
+  snowfall(clock);
 }
-snowfall(0);
-if (!still) requestAnimationFrame(frame);
 
 // =====================================================================
-//  Waking the village up
+//  Moments: photos that belong together
 // =====================================================================
 let memories = [];
-const view = $("#view"), grid = $("#grid");
-let at = 0;
-
+const view = $("#view"), strip = $("#strip"), grid = $("#grid"), ribbon = $("#ribbon");
 const isFilm = (m) => m.blob.type.startsWith("video/");
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const when = (date) => {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date.split("-").map(Number) : null;
+  return d ? `${d[0]}년 ${d[1]}월 ${d[2]}일` : date;
+};
+
+// one after another, on the same day, with the same first three words: one moment
+function gather(items) {
+  const words = (m) => (m.text || "").replace(/[^\p{L}\p{N}\s]/gu, "").trim().split(/\s+/).slice(0, 3).join(" ");
+  const out = [];
+  items.forEach((m, i) => {
+    const prev = out[out.length - 1], w = words(m);
+    if (prev && w && prev.words === w && prev.date === m.date) {
+      prev.items.push(i);
+      if (prev.text !== m.text) prev.text = w;
+    } else out.push({ words: w, date: m.date, text: m.text, items: [i] });
+  });
+  return out;
+}
+
+// a small copy for the sky, so drifting stays smooth
+async function thumb(m) {
+  const c = document.createElement("canvas");
+  let src = null, w = 3, h = 4;
+  try {
+    if (isFilm(m)) {
+      const v = document.createElement("video");
+      v.muted = v.playsInline = true;
+      v.preload = "auto";
+      await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 4000); v.src = m.url + "#t=0.1"; });
+      [src, w, h] = [v, v.videoWidth, v.videoHeight];
+    } else {
+      src = await createImageBitmap(m.blob);
+      [w, h] = [src.width, src.height];
+    }
+  } catch (e) { src = null; }
+  const k = Math.min(1, 640 / Math.max(w, h));
+  c.width = Math.round(w * k);
+  c.height = Math.round(h * k);
+  if (src) c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  if (src && src.close) src.close();
+  m.thumb = c;
+  m.ratio = w / h;
+}
+
+// =====================================================================
+//  The river of light: moments ride the aurora, oldest on the left
+// =====================================================================
+let cards = [], cur = 0, goal = 0, unit = 0, dirty = true;
+
+// the same curve is in the shader (river), so photos sit on the light
+const wave = (x, T) => 0.61 + 0.045 * Math.sin(x * 1.9 + T * 0.22) + 0.018 * Math.sin(x * 4.3 - T * 0.31);
+const nearest = (x) => cards.reduce((a, c, i) => (Math.abs(c.x - x) < Math.abs(cards[a].x - x) ? i : a), 0);
+const goTo = (i) => { goal = cards[clamp(i, 0, cards.length - 1)].x; dirty = true; };
+
+function lay() {
+  if (!cards.length) return;
+  const keep = nearest(goal);
+  unit = Math.min(innerHeight * 0.29, innerWidth * 0.52);
+  let x = 0;
+  cards.forEach((c, i) => {
+    const r = clamp(c.ratio, 0.62, 1.5);
+    c.w = unit * Math.sqrt(r);
+    c.h = unit / Math.sqrt(r);
+    if (i) x += (cards[i - 1].w + c.w) / 2 + unit * 0.24;
+    c.x = x;
+    c.el.style.width = c.w + "px";
+    c.el.style.height = c.h + "px";
+  });
+  cur = goal = cards[keep].x;
+  dirty = true;
+}
+addEventListener("resize", lay);
+
+function float(T) {
+  const W = innerWidth, H = innerHeight;
+  for (const c of cards) {
+    const dx = c.x - cur, X = c.x / H, far = Math.min(1, Math.abs(dx) / (W * 0.62));
+    const tilt = -(wave(X + 0.05, T) - wave(X - 0.05, T)) * 170;
+    c.el.style.transform = `translate(${W / 2 + dx - c.w / 2}px, ${(1 - wave(X, T)) * H - c.h / 2}px) rotate(${tilt}deg) scale(${1 - 0.24 * far})`;
+    c.el.style.setProperty("--near", clamp(1.25 - Math.abs(dx) / (unit * 0.6), 0, 1));
+    c.el.style.zIndex = 100 - Math.round(far * 90);
+  }
+}
+
+function fillSky() {
+  cards = gather(memories).map((moment, k) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "moment";
+    el.style.setProperty("--k", k);
+    const n = moment.items.length, first = memories[moment.items[0]];
+    moment.items.slice(0, 3).reverse().forEach((i) => el.append(memories[i].thumb));
+    if (n > 1) { const b = document.createElement("b"); b.textContent = `${n}장`; el.append(b); }
+    if (n === 1 && isFilm(first)) { const b = document.createElement("b"); b.textContent = "영상"; el.append(b); }
+    const cap = document.createElement("span"), day = document.createElement("time");
+    day.textContent = when(moment.date);
+    cap.append(moment.text, day);
+    el.append(cap);
+    el.addEventListener("click", () => { if (!dragged) { hush(); if (n > 1) unfold(moment); else show(moment.items[0]); } });
+    el.addEventListener("focus", () => { if (el.matches(":focus-visible")) goTo(k); });
+    return { el, ratio: first.ratio };
+  });
+  ribbon.replaceChildren(...cards.map((c) => c.el));
+  lay();
+  cur = goal = cards[Math.min(1, cards.length - 1)].x;
+}
+
+const hush = () => $("#title").classList.add("away");
+let hold = null, dragged = false, rest = 0;
+const reach = (x) => clamp(x, cards[0].x - unit * 0.3, cards[cards.length - 1].x + unit * 0.3);
+ribbon.addEventListener("pointerdown", (e) => {
+  if (e.button) return;
+  hold = { x: e.clientX, from: cur, at: e.timeStamp, px: e.clientX, v: 0 };
+  dragged = false;
+});
+addEventListener("pointermove", (e) => {
+  if (!hold) return;
+  if (Math.abs(e.clientX - hold.x) > 6) dragged = true;
+  if (!dragged) return;
+  hush();
+  const dt = Math.max(1, e.timeStamp - hold.at);
+  hold.v = hold.v * 0.6 + ((e.clientX - hold.px) / dt) * 0.4;
+  hold.at = e.timeStamp;
+  hold.px = e.clientX;
+  cur = goal = reach(hold.from - (e.clientX - hold.x));
+  dirty = true;
+});
+const letGo = () => {
+  if (hold && dragged) goTo(nearest(cur - clamp(hold.v * 260, -unit * 2.4, unit * 2.4)));
+  hold = null;
+};
+addEventListener("pointerup", letGo);
+addEventListener("pointercancel", letGo);
+ribbon.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  hush();
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  goal = reach(goal + d * (e.deltaMode ? 30 : 1));
+  dirty = true;
+  clearTimeout(rest);
+  rest = setTimeout(() => goTo(nearest(goal)), 180);
+}, { passive: false });
+addEventListener("keydown", (e) => {
+  if (!cards.length || document.querySelector("dialog[open]")) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (step) { hush(); goTo(nearest(goal) + step); }
+});
+
+// =====================================================================
+//  A moment, unfolded like a comic strip
+// =====================================================================
+let open = null, beat = 0;
+
+// the row split that shows the photos largest
+function rows(ratios, W, H, gap) {
+  let best = null;
+  for (let r = 1; r <= ratios.length; r++) {
+    const per = Math.ceil(ratios.length / r), lines = [];
+    for (let i = 0; i < ratios.length; i += per) lines.push(ratios.slice(i, i + per));
+    const hs = lines.map((l) => (W - gap * (l.length - 1)) / l.reduce((a, b) => a + b, 0));
+    const k = Math.min(1, (H - gap * (lines.length - 1)) / hs.reduce((a, b) => a + b, 0));
+    const area = hs.reduce((a, h, i) => a + (h * k) ** 2 * lines[i].reduce((x, y) => x + y, 0), 0);
+    if (!best || area > best.area) best = { area, lines, hs: hs.map((h) => h * k) };
+  }
+  const out = [];
+  let y = (H - best.hs.reduce((a, b) => a + b, 0) - gap * (best.hs.length - 1)) / 2;
+  best.lines.forEach((l, i) => {
+    const h = best.hs[i];
+    let x = (W - l.reduce((a, r) => a + r * h, 0) - gap * (l.length - 1)) / 2;
+    l.forEach((r) => { out.push([x, y, r * h, h]); x += r * h + gap; });
+    y += h + gap;
+  });
+  return out;
+}
+
+function arrange(first) {
+  if (!open) return;
+  const box = $("#s-row"), W = box.clientWidth, H = box.clientHeight, panels = [...box.children];
+  const ratios = open.items.map((i) => memories[i].ratio);
+  const at = beat
+    ? ratios.map((r) => { const h = Math.min(H, W / r); return [(W - r * h) / 2, (H - h) / 2, r * h, h]; })
+    : rows(ratios, W, H, 12);
+  panels.forEach((p, k) => {
+    const [x, y, w, h] = at[k];
+    Object.assign(p.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+    if (first && !still) {
+      p.animate([
+        { transform: `translate(${W / 2 - x - w / 2}px, ${H / 2 - y - h / 2}px) rotate(${(k % 2 ? 1 : -1) * (3 + k)}deg) scale(.8)`, opacity: k ? 0.9 : 1 },
+        { transform: "none", opacity: 1 },
+      ], { duration: 620, delay: 180 + k * 130, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    }
+  });
+}
+addEventListener("resize", () => arrange());
+
+function unfold(moment) {
+  open = moment;
+  $("#s-text").textContent = moment.text;
+  $("#s-date").textContent = when(moment.date);
+  $("#s-row").replaceChildren(...moment.items.map((i, k) => {
+    const b = document.createElement("button"), img = new Image();
+    b.type = "button";
+    b.style.zIndex = moment.items.length - k;
+    img.src = memories[i].url;
+    img.alt = `${memories[i].text || "사진"} ${k + 1}`;
+    b.append(img);
+    b.addEventListener("click", () => { if (beat) stopMoving(); else show(i); });
+    return b;
+  }));
+  strip.showModal();
+  arrange(true);
+}
+
+function stopMoving() {
+  clearTimeout(beat);
+  beat = 0;
+  strip.classList.remove("moving");
+  $("#s-play").textContent = "움직여 보기";
+  arrange();
+}
+
+function move() {
+  const panels = [...$("#s-row").children];
+  let k = 0;
+  strip.classList.add("moving");
+  $("#s-play").textContent = "펼쳐 보기";
+  const step = () => {
+    panels.forEach((p, i) => p.classList.toggle("now", i === k));
+    const end = k === panels.length - 1;
+    k = (k + 1) % panels.length;
+    beat = setTimeout(step, end ? 1000 : 430);
+  };
+  step();
+  arrange();
+}
+$("#s-play").addEventListener("click", () => (beat ? stopMoving() : move()));
+strip.addEventListener("close", () => { stopMoving(); open = null; });
+
+// =====================================================================
+//  One photo, up close
+// =====================================================================
+let at = 0;
 const stopFilm = () => { const v = $("#v-vid"); if (v.src) { v.pause(); v.removeAttribute("src"); v.load(); } };
 
 function show(i) {
   at = (i + memories.length) % memories.length;
-  const m = memories[at];
-  const img = $("#v-img"), vid = $("#v-vid"), film = isFilm(m);
+  const m = memories[at], img = $("#v-img"), vid = $("#v-vid"), film = isFilm(m);
   img.hidden = film;
   vid.hidden = !film;
   if (film) {
@@ -282,37 +543,25 @@ function show(i) {
     img.alt = m.text || "사진";
   }
   $("#v-text").textContent = m.text;
-  const d = /^\d{4}-\d{2}-\d{2}$/.test(m.date) ? m.date.split("-").map(Number) : null;
-  $("#v-date").textContent = d ? `${d[0]}년 ${d[1]}월 ${d[2]}일` : m.date;
+  $("#v-date").textContent = when(m.date);
   if (!view.open) view.showModal();
-  $("#title").classList.add("away");
 }
 
-function wake(items) {
+async function wake(items) {
   memories = items.map((m) => ({ ...m, url: URL.createObjectURL(m.blob) }));
+  await Promise.all(memories.map(thumb));
   $("#gate").hidden = true;
   $("#title").hidden = false;
   $("#all").hidden = false;
+  ribbon.hidden = false;
   document.body.className = "awake";
   bloomGoal = 1;
-  if (still) { bloom = 1; if (draw) draw(0); }
+  fillSky();
+  setTimeout(hush, 9000);
 
-  // spread the photos over the village, starting with the houses nearest the couple
-  const order = glassEls.map((_, i) => i).sort((a, b) => Math.abs(windowsAt[a].x - 800) - Math.abs(windowsAt[b].x - 800));
-  const every = Math.max(1, Math.floor(order.length / memories.length));
-  const homes = memories.length >= order.length ? order : memories.map((_, k) => order[k * every]);
-  homes.forEach((w, k) => {
-    if (k >= memories.length) return;
-    const el = glassEls[w];
-    el.classList.add("memory");
-    el.style.setProperty("--d", (k % 7) * 0.6 + "s");
-    el.setAttribute("role", "button");
-    el.setAttribute("tabindex", "0");
-    el.setAttribute("aria-label", memories[k].text || `사진 ${k + 1}`);
-    el.addEventListener("click", () => show(k));
-    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(k); } });
-  });
-  order.forEach((w, k) => setTimeout(() => glassEls[w].classList.add("on"), 300 + k * 130));
+  // the houses light up too, starting around the two of them
+  glassEls.map((_, i) => i).sort((a, b) => Math.abs(windowsAt[a].x - 800) - Math.abs(windowsAt[b].x - 800))
+    .forEach((w, k) => setTimeout(() => glassEls[w].classList.add("on"), 300 + k * 90));
 
   $("#grid-items").replaceChildren(...memories.map((m, i) => {
     const b = document.createElement("button");
@@ -331,7 +580,7 @@ $(".prev").addEventListener("click", () => show(at - 1));
 $(".next").addEventListener("click", () => show(at + 1));
 document.querySelectorAll("dialog").forEach((d) => {
   d.querySelector(".close").addEventListener("click", () => d.close());
-  d.addEventListener("click", (e) => { if (e.target === d || e.target.id === "grid-items") d.close(); });
+  d.addEventListener("click", (e) => { if (e.target === d || e.target.id === "grid-items" || e.target.id === "s-row") d.close(); });
 });
 view.addEventListener("close", stopFilm);
 view.addEventListener("keydown", (e) => {
@@ -359,7 +608,7 @@ $("#gate").addEventListener("submit", async (e) => {
     try { items = await Lock.open(await r.arrayBuffer(), $("#pass").value); }
     catch (err) { msg.textContent = "그 말이 아니야. 다시 한번 떠올려봐."; $("#pass").select(); return; }
     $("#pass").value = "";
-    wake(items);
+    await wake(items);
   } catch (err) {
     msg.textContent = "사진을 불러오지 못했어. 인터넷 연결을 확인하고 다시 눌러줘.";
   } finally {
@@ -367,9 +616,12 @@ $("#gate").addEventListener("submit", async (e) => {
   }
 });
 
+size();
+requestAnimationFrame(frame);
+
 // On my own computer only: open the village with drawn placeholders (/aurora/?demo)
 if (location.hostname === "localhost" && location.search === "?demo") {
-  const words = ["첫 번째 사진", "두 번째 사진", "같이 간 바다", "눈 온 날", "생일", "여행", "저녁 산책", "우리 동네"];
+  const words = ["첫 번째 사진", "두 번째 사진", "같이 간 바다", "눈 온 날", "눈 온 날", "눈 온 날", "저녁 산책", "우리 동네"];
   Promise.all(words.map((text, i) => new Promise((done) => {
     const c = document.createElement("canvas");
     c.width = 900;
@@ -382,6 +634,6 @@ if (location.hostname === "localhost" && location.search === "?demo") {
     x.font = "60px serif";
     x.textAlign = "center";
     x.fillText("여기에 사진", c.width / 2, c.height / 2);
-    c.toBlob((blob) => done({ date: `2026-0${i + 1}-14`, text, blob }), "image/webp", 0.8);
+    c.toBlob((blob) => done({ date: `2026-0${i > 2 && i < 6 ? 4 : i + 1}-14`, text, blob }), "image/webp", 0.8);
   }))).then(wake);
 }

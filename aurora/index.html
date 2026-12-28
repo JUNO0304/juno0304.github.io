@@ -10,12 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="village.css?v=511f9b33">
+  <link rel="stylesheet" href="village.css?v=bae972c6">
 </head>
 <body class="asleep">
   <canvas id="sky" aria-hidden="true"></canvas>
   <div class="pan" id="pan"><svg id="village" viewBox="0 0 1600 620" role="group" aria-label="눈 덮인 마을"></svg></div>
   <canvas id="snow" aria-hidden="true"></canvas>
+
+  <div id="ribbon" role="group" aria-label="오로라를 따라 흐르는 사진" hidden></div>
 
   <a class="back" href="/">돌아가기</a>
 
@@ -31,12 +33,19 @@
     </form>
 
     <div class="title" id="title" hidden>
-      <h1 id="heading">창문마다 우리가 있어</h1>
-      <p>불 켜진 창문을 눌러봐</p>
+      <h1 id="heading">오로라를 따라 우리가 흘러</h1>
+      <p>옆으로 끌면 시간이 흐르고, 누르면 가까이 와</p>
     </div>
   </main>
 
   <button class="all" id="all" type="button" hidden>사진 모아보기</button>
+
+  <dialog id="strip" aria-label="이어지는 사진">
+    <h2><span id="s-text"></span><time id="s-date"></time></h2>
+    <div id="s-row"></div>
+    <button id="s-play" type="button">움직여 보기</button>
+    <button class="close" type="button" aria-label="닫기"></button>
+  </dialog>
 
   <dialog id="view" aria-label="사진">
     <figure>
@@ -55,6 +64,6 @@
   </dialog>
 
   <script src="lock.js?v=85b0cd4c"></script>
-  <script src="village.js?v=e5ffe6c5"></script>
+  <script src="village.js?v=7f502940"></script>
 </body>
 </html>
