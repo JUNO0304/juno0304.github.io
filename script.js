@@ -394,7 +394,8 @@ searchInput.addEventListener("keydown", (e) => {
   else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
   else if (e.key === "Enter") {
     e.preventDefault();
-    const ready = resultsEl.hidden ? loadIndex().then(runSearch) : Promise.resolve();
+    const picked = active;
+    const ready = picked < 0 ? loadIndex().then(runSearch) : Promise.resolve(); // the list may still be a letter behind
     ready.then(() => {
       const pick = $$("li[role=option]", resultsEl)[Math.max(active, 0)];
       if (pick) goTo(pick._hit);

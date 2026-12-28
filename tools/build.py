@@ -6,6 +6,7 @@ It writes index.html, <section>/index.html, 404.html, sitemap.xml and
 search-index.json at the site root. Standard library only.
 """
 import datetime
+import hashlib
 import html
 import json
 import re
@@ -83,6 +84,14 @@ def fix_links(s):
     return s
 
 
+def stamped(s, folder=ROOT):
+    """add ?v=<hash> to scripts and styles, so a browser never runs an old copy with a new page"""
+    def one(m):
+        text = (folder / m.group(2).lstrip("/")).read_text(encoding="utf-8")
+        return f'{m.group(1)}{m.group(2)}?v={hashlib.sha256(text.encode()).hexdigest()[:8]}"'
+    return re.sub(r'((?:src|href)=")((?:/|\.\./)?(?:script|village|lock|style)\.(?:js|css))(?:\?v=\w+)?"', one, s)
+
+
 def attr(route, name):
     return re.search(rf'data-{name}="([^"]+)"', sections[route]).group(1)
 
@@ -132,7 +141,7 @@ def page(route):
     head_out = head.replace('  <meta name="author"', "\n".join(meta) + '\n  <meta name="author"', 1)
     body = before_main + '<main id="main">\n' + window(route) + "</main>" + after_main
     out = f'<!DOCTYPE html>\n<html lang="en">\n<head>{head_out}</head>\n<body>{body}</body>\n</html>\n'
-    return "<!-- Built by tools/build.py from src/site.html: edit that file, not this one. -->\n" + fix_links(out)
+    return "<!-- Built by tools/build.py from src/site.html: edit that file, not this one. -->\n" + stamped(fix_links(out))
 
 
 # ---------- search index (same rules the old in-page search used) ----------
@@ -220,6 +229,9 @@ for route in PAGES:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(page(route), encoding="utf-8", newline="\n")
     written.append(target.relative_to(ROOT).as_posix())
+
+for p in (ROOT / "aurora" / "index.html", ROOT / "aurora" / "make" / "index.html"):
+    p.write_text(stamped(p.read_text(encoding="utf-8"), p.parent), encoding="utf-8", newline="\n")
 
 index = [e for r in PAGES for e in index_entries(r)]
 (ROOT / "search-index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
