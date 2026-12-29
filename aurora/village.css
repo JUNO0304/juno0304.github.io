@@ -47,12 +47,6 @@ h1 { font-weight: 400; font-size: clamp(28px, 4.4vw, 50px); line-height: 1.3; ma
 @keyframes twinkle { from { opacity: 0.62; transform: scale(0.76); } to { opacity: 1; transform: scale(1.08); } }
 .star:hover i, .star:focus-visible i { scale: 1.6; animation-play-state: paused; opacity: 1; }
 .star:focus-visible::before { content: ""; position: absolute; inset: 4px; border: 2px solid var(--warm); border-radius: 50%; }
-.star span { position: absolute; left: 50%; top: calc(100% - 4px); width: max-content; max-width: 60vw; transform: translateX(-50%); opacity: 0; transition: opacity 0.25s ease; font: 700 25px/1.2 "Gaegu", cursive; text-shadow: 0 1px 10px #050b1f, 0 0 4px #050b1f; word-break: keep-all; pointer-events: none; }
-.star[data-side="left"] span { left: 0; transform: none; text-align: left; }
-.star[data-side="right"] span { left: auto; right: 0; transform: none; text-align: right; }
-.star:hover span, .star:focus-visible span { opacity: 1; }
-.star b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 14em; }
-.star time { display: block; font: 14px/1.6 "Gowun Batang", serif; color: #d3e0f7; }
 
 .title { transition: opacity 1.6s ease; pointer-events: none; }
 .title.away { opacity: 0; }

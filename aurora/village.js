@@ -180,7 +180,6 @@ function lay() {
     const y = W > H ? 0.17 + 0.3 * across : 0.17 + 0.36 * along;
     el.style.left = x * W + "px";
     el.style.top = y * H + "px";
-    el.dataset.side = x < 0.2 ? "left" : x > 0.8 ? "right" : "";
   });
 }
 addEventListener("resize", lay);
@@ -202,9 +201,6 @@ function fillSky() {
       s.style.cssText = `--x:${(Math.cos(turn) * far).toFixed(1)}px;--y:${(Math.sin(turn) * far).toFixed(1)}px;--s:${n > 1 ? (j ? 18 : 27) : 34}px;--t:${(2.6 + ((k * 7 + j * 5) % 9) * 0.35).toFixed(2)}s;--d:${(-((k * 3 + j) % 7) * 0.8).toFixed(1)}s`;
       el.append(s);
     }
-    const cap = document.createElement("span");
-    cap.append(document.createElement("b"), document.createElement("time"));
-    el.append(cap);
     el.addEventListener("click", () => {
       hush();
       const r = el.getBoundingClientRect();
@@ -217,11 +213,11 @@ function fillSky() {
   nameStars();
 }
 
+// Nothing is written on a star: the comment waits until the photo is open. Screen readers get the date.
 function nameStars() {
   moments.forEach((o, k) => {
     const m = memories[o[0]];
-    stars[k].querySelector("b").textContent = m.text || (isFilm(m) ? "영상" : "사진");
-    stars[k].querySelector("time").textContent = when(m.date) + (o.length > 1 ? ` (${o.length}장)` : "");
+    stars[k].setAttribute("aria-label", `${when(m.date)} ${isFilm(m) ? "영상" : "사진"}${o.length > 1 ? ` ${o.length}장` : ""}`);
   });
 }
 const hush = () => $("#title").classList.add("away");
