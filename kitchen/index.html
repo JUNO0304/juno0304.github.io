@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=40f27c35">
+  <link rel="stylesheet" href="/style.css?v=6ac0cb57">
   <script>
     // pick the wallpaper before anything is drawn: visitor's own time of day, unless they chose one
     (function () {
@@ -79,6 +79,18 @@
   </article>
 </main>
 
+<aside class="widgets left" aria-label="Radio">
+  <section class="widget" id="radio" data-quiet>
+    <header><img src="/assets/desk/i-radio.png" alt="" width="24" height="24"><h2>Radio</h2><button class="ctl x" type="button" aria-label="Turn off and close the radio"></button></header>
+    <p class="dial"><span id="station" role="status"></span><i class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></i></p>
+    <div class="knobs">
+      <button class="knob play" id="play" type="button" aria-label="Play"></button>
+      <button class="knob next" id="next" type="button" aria-label="Next station"></button>
+      <input id="volume" type="range" min="0" max="1" step="0.05" aria-label="Volume">
+    </div>
+  </section>
+</aside>
+
 <aside class="widgets" aria-label="Widgets">
   <section class="widget" id="clocks">
     <header><img src="/assets/desk/i-clock.png" alt="" width="24" height="24"><h2>My two time zones</h2><button class="ctl x" type="button" aria-label="Close My two time zones"></button></header>
@@ -109,6 +121,7 @@
     <input id="search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search the site" aria-controls="search-results" aria-expanded="false">
     <ul id="search-results" class="search-results" role="listbox" hidden></ul>
   </div>
+  <button class="tray toggle" id="radio-icon" type="button" title="Radio" aria-label="Radio" aria-controls="radio" data-quiet><img src="/assets/desk/i-radio.png" alt="" width="24" height="24"></button>
   <button class="tray toggle" type="button" title="My two time zones" aria-label="My two time zones" aria-controls="clocks"><img src="/assets/desk/i-clock.png" alt="" width="24" height="24"></button>
   <button class="tray toggle" type="button" title="Right now" aria-label="Right now" aria-controls="now"><img src="/assets/desk/i-experience.png" alt="" width="24" height="24"></button>
   <button class="tray toggle" type="button" title="Photo roll" aria-label="Photo roll" aria-controls="roll"><img src="/assets/desk/i-photos.png" alt="" width="24" height="24"></button>
@@ -140,6 +153,7 @@
   <img id="lightbox-img" alt="">
 </dialog>
 
-<script src="/script.js?v=6c7af949"></script>
+<script src="/music.js?v=34e0b76a"></script>
+<script src="/script.js?v=6e285fbb"></script>
 </body>
 </html>

@@ -121,22 +121,29 @@ function size() {
   shore = 1 - (land.top + land.height * 211 / 424) / innerHeight;
   snow.width = innerWidth;
   snow.height = innerHeight;
-  const n = Math.round(Math.min(innerWidth * innerHeight / 13000, 110));
-  flakes = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() ** 3 * 2.6, s: Math.random() * 6.3 }));
+  // many small ones far away, a few big soft ones close by
+  const n = Math.round(Math.min(innerWidth * innerHeight / 5500, 260));
+  flakes = Array.from({ length: n }, () => ({ x: Math.random(), y: Math.random(), r: 1.2 + Math.random() ** 2.2 * 4, s: Math.random() * 6.3 }));
   dirty = true;
 }
 addEventListener("resize", size);
 
+const flake = document.createElement("canvas");
+flake.width = flake.height = 32;
+{
+  const x = flake.getContext("2d"), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  [[0, 1], [0.45, 0.95], [0.7, 0.4], [1, 0]].forEach(([k, a]) => g.addColorStop(k, `rgba(247, 250, 255, ${a})`));
+  x.fillStyle = g;
+  x.fillRect(0, 0, 32, 32);
+}
+
 function snowfall(time) {
   sc.clearRect(0, 0, snow.width, snow.height);
-  sc.fillStyle = "#f3f7ff";
   for (const f of flakes) {
-    const y = ((f.y + time * (0.012 + f.r * 0.009)) % 1.04) * snow.height - 10;
-    const x = ((f.x + Math.sin(time * 0.35 + f.s) * 0.012 + time * 0.0022 * f.r) % 1) * snow.width;
-    sc.globalAlpha = 0.35 + f.r * 0.16;
-    sc.beginPath();
-    sc.arc(x, y, f.r, 0, 6.3);
-    sc.fill();
+    const y = ((f.y + time * (0.014 + f.r * 0.01)) % 1.04) * snow.height - 14;
+    const x = ((f.x + Math.sin(time * 0.35 + f.s) * 0.012 + time * 0.0022 * f.r + 1) % 1) * snow.width;
+    sc.globalAlpha = Math.min(0.62 + f.r * 0.12, 0.92);
+    sc.drawImage(flake, x - f.r * 1.4, y - f.r * 1.4, f.r * 2.8, f.r * 2.8);
   }
 }
 
@@ -391,7 +398,25 @@ function wake(items) {
   fillSky();
   fillGrid();
   setTimeout(hush, 9000);
+  $("#tune").hidden = false;
+  if (wantsMusic()) Music.play("evening", 4); else Music.changed();
 }
+
+// =====================================================================
+//  Music: comes up with the light; the corner button is remembered
+// =====================================================================
+function wantsMusic(set) {
+  try {
+    if (set !== undefined) localStorage.setItem("evening", set ? "on" : "off");
+    return localStorage.getItem("evening") !== "off";
+  } catch (e) { return set !== false; }
+}
+Music.changed = () => { $("#tune").textContent = Music.state() === "on" ? "음악 끄기" : "음악 켜기"; };
+$("#tune").addEventListener("click", () => {
+  const on = Music.state() !== "on";
+  wantsMusic(on);
+  if (on) Music.play("evening"); else Music.stop();
+});
 
 $("#all").addEventListener("click", () => grid.showModal());
 document.querySelectorAll("dialog").forEach((d) => {
@@ -422,6 +447,7 @@ $("#gate").addEventListener("submit", async (e) => {
   e.preventDefault();
   const button = $("#gate button"), msg = $("#msg");
   button.disabled = true;
+  if (wantsMusic()) Music.ready(); // browsers allow sound only from a press like this one
   msg.textContent = "하늘을 깨우는 중…";
   try {
     const r = await fetch("album.bin", { cache: "no-cache" });

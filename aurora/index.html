@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="village.css?v=d8f6d4f2">
+  <link rel="stylesheet" href="village.css?v=2deeebc4">
 </head>
 <body class="asleep">
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -20,6 +20,8 @@
   <div id="stars" role="group" aria-label="사진이 든 별" hidden></div>
 
   <a class="back" href="/">돌아가기</a>
+
+  <button class="tune" id="tune" type="button" data-quiet hidden></button>
 
   <main>
     <form class="gate" id="gate" autocomplete="off">
@@ -81,7 +83,8 @@
 
   <script src="lock.js?v=f5df127b"></script>
   <script src="words.js?v=f562ffe9"></script>
-  <script src="village.js?v=4c51e94e"></script>
+  <script src="../music.js?v=34e0b76a"></script>
+  <script src="village.js?v=b1a8b000"></script>
   <script>
     // Browsers keep this page for ten minutes. Ask for the newest one, and if this
     // copy is older, start again (once per version, and never after the sky is awake).

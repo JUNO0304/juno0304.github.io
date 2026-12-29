@@ -156,6 +156,16 @@ def clock(d):
         d.point(p, "#8371ad")
 
 
+@icon
+def radio(d):
+    d.line((6, 7, 17, 1), O); d.point((18, 1), "#d4583f")
+    d.rectangle((1, 7, 22, 20), "#d4583f", O); d.line((2, 8, 21, 8), "#f08a63")
+    d.ellipse((3, 10, 10, 17), "#fff6ec", O); d.ellipse((5, 12, 8, 15), "#8371ad")
+    d.rectangle((13, 10, 20, 13), "#ffd166", O); d.line((17, 11, 17, 12), "#d4583f")
+    d.point((14, 16), "#fff6ec"); d.point((17, 16), "#fff6ec"); d.point((20, 16), "#fff6ec")
+    d.rectangle((4, 21, 6, 21), O); d.rectangle((17, 21, 19, 21), O)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in ICONS.items():

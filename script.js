@@ -338,6 +338,7 @@ $$(".widget").forEach((w) => {
     icon.classList.add("flash");                          // shows where it went
   });
   icon.addEventListener("click", () => {
+    if (small.matches) return;                            // no widgets on a phone
     icon.classList.remove("flash");
     if (at.off || covered()) { toggle(true); raise(); } else toggle(false);
     save();
@@ -357,6 +358,39 @@ $$(".widget").forEach((w) => {
     bar.addEventListener("pointercancel", stop, { once: true });
   });
 });
+
+// ---------- Radio ----------
+// The tunes are in music.js. It starts by itself, or at the first click where the browser insists on one.
+// Turning it off is remembered.
+const STATIONS = ["lofi", "canon", "chip"];
+const radio = { on: true, station: "lofi", volume: 0.6 };
+try { Object.assign(radio, JSON.parse(localStorage.getItem("radio"))); } catch (e) { /* private mode */ }
+if (!STATIONS.includes(radio.station)) radio.station = "lofi";
+
+function tuneIn(on, station = radio.station) {
+  Object.assign(radio, { on, station });
+  try { localStorage.setItem("radio", JSON.stringify(radio)); } catch (e) { /* private mode */ }
+  if (on) Music.play(station); else Music.stop();
+}
+Music.changed = () => {
+  const state = Music.state(), icon = $("#radio-icon");
+  $("#station").textContent = state === "waiting" ? "Click to play" : state === "off" ? "Off" : Music.TUNES[radio.station].name;
+  $("#radio").classList.toggle("on", state === "on");
+  $("#play").setAttribute("aria-label", state === "on" ? "Pause" : "Play");
+  if (small.matches) icon.setAttribute("aria-pressed", String(state === "on")); // on a phone the icon is the switch
+};
+$("#play").addEventListener("click", () => tuneIn(Music.state() !== "on"));
+$("#next").addEventListener("click", () => tuneIn(true, STATIONS[(STATIONS.indexOf(radio.station) + 1) % STATIONS.length]));
+$("#radio .x").addEventListener("click", () => tuneIn(false));
+$("#radio-icon").addEventListener("click", () => { if (small.matches) tuneIn(Music.state() !== "on"); });
+$("#volume").value = radio.volume;
+Music.volume(radio.volume);
+$("#volume").addEventListener("input", (e) => {
+  radio.volume = +e.target.value;
+  Music.volume(radio.volume);
+  try { localStorage.setItem("radio", JSON.stringify(radio)); } catch (err) { /* private mode */ }
+});
+if (radio.on) Music.play(radio.station); else Music.changed();
 
 // ---------- Search ----------
 // search-index.json is written by tools/build.py and covers every page.

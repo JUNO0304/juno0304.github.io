@@ -80,7 +80,7 @@ ld_json = re.search(r'<script type="application/ld\+json">.*?</script>', SRC, re
 def fix_links(s):
     s = re.sub(r'href="#home"', 'href="/"', s)
     s = re.sub(r'href="#([a-z0-9/-]+)"', lambda m: f'href="/{m.group(1)}/"' if m.group(1) in PAGES else m.group(0), s)
-    s = re.sub(r'((?:src|href|poster)=")(assets/|style\.css|script\.js)', r"\1/\2", s)
+    s = re.sub(r'((?:src|href|poster)=")(assets/|style\.css|script\.js|music\.js)', r"\1/\2", s)
     return s
 
 
@@ -89,7 +89,7 @@ def stamped(s, folder=ROOT):
     def one(m):
         text = (folder / m.group(2).lstrip("/")).read_text(encoding="utf-8")
         return f'{m.group(1)}{m.group(2)}?v={hashlib.sha256(text.encode()).hexdigest()[:8]}"'
-    return re.sub(r'((?:src|href)=")((?:/|\.\./)?(?:script|village|lock|words|style)\.(?:js|css))(?:\?v=\w+)?"', one, s)
+    return re.sub(r'((?:src|href)=")((?:/|\.\./)?(?:script|music|village|lock|words|style)\.(?:js|css))(?:\?v=\w+)?"', one, s)
 
 
 def attr(route, name):
