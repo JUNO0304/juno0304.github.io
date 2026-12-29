@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;700&family=Jersey+15&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=02cd2387">
+  <link rel="stylesheet" href="/style.css?v=40f27c35">
   <script>
     // pick the wallpaper before anything is drawn: visitor's own time of day, unless they chose one
     (function () {
@@ -93,15 +93,15 @@
 </main>
 
 <aside class="widgets" aria-label="Widgets">
-  <section class="widget">
-    <h2><img src="/assets/desk/i-clock.png" alt="" width="18" height="18">My two time zones</h2>
+  <section class="widget" id="clocks">
+    <header><img src="/assets/desk/i-clock.png" alt="" width="24" height="24"><h2>My two time zones</h2><button class="ctl x" type="button" aria-label="Close My two time zones"></button></header>
     <dl class="clocks">
       <div><dt>Salt Lake City</dt><dd data-tz="America/Denver">--:--</dd></div>
       <div><dt>Incheon</dt><dd data-tz="Asia/Seoul">--:--</dd></div>
     </dl>
   </section>
-  <section class="widget">
-    <h2><img src="/assets/desk/i-experience.png" alt="" width="18" height="18">Right now</h2>
+  <section class="widget" id="now">
+    <header><img src="/assets/desk/i-experience.png" alt="" width="24" height="24"><h2>Right now</h2><button class="ctl x" type="button" aria-label="Close Right now"></button></header>
     <ul class="now">
       <li><a href="/experience/"><strong>Lab Assistant</strong> CS 1400 &amp; CS 1410</a></li>
       <li><a href="/resume/"><strong>B.S. in ECE</strong> expected Spring 2028</a></li>
@@ -109,7 +109,7 @@
     </ul>
   </section>
   <section class="widget" id="roll" hidden>
-    <h2><img src="/assets/desk/i-photos.png" alt="" width="18" height="18">Photo roll</h2>
+    <header><img src="/assets/desk/i-photos.png" alt="" width="24" height="24"><h2>Photo roll</h2><button class="ctl x" type="button" aria-label="Close Photo roll"></button></header>
     <a href="/photos/"><img id="roll-img" alt=""><span id="roll-cap"></span></a>
   </section>
 </aside>
@@ -122,6 +122,9 @@
     <input id="search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search the site" aria-controls="search-results" aria-expanded="false">
     <ul id="search-results" class="search-results" role="listbox" hidden></ul>
   </div>
+  <button class="tray toggle" type="button" title="My two time zones" aria-label="My two time zones" aria-controls="clocks"><img src="/assets/desk/i-clock.png" alt="" width="24" height="24"></button>
+  <button class="tray toggle" type="button" title="Right now" aria-label="Right now" aria-controls="now"><img src="/assets/desk/i-experience.png" alt="" width="24" height="24"></button>
+  <button class="tray toggle" type="button" title="Photo roll" aria-label="Photo roll" aria-controls="roll"><img src="/assets/desk/i-photos.png" alt="" width="24" height="24"></button>
   <button class="tray" id="sky" type="button" title="Change the time of day" aria-label="Change the time of day"><img src="/assets/desk/i-sky.png" alt="" width="24" height="24"></button>
   <span class="tray-clock" id="tray-clock" aria-hidden="true"></span>
 </footer>
@@ -150,6 +153,6 @@
   <img id="lightbox-img" alt="">
 </dialog>
 
-<script src="/script.js?v=6fae2d17"></script>
+<script src="/script.js?v=6c7af949"></script>
 </body>
 </html>

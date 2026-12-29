@@ -65,7 +65,7 @@ function focusWin(w, push = false) {
     return setUrl("/", "Junho Yun | Computer Engineering Student at the University of Utah", false);
   }
   w.classList.remove("minned");
-  if (w !== topWin() || !w.style.zIndex) w.style.zIndex = ++zTop;
+  if (+w.style.zIndex !== zTop) w.style.zIndex = ++zTop;
   wins().forEach((o) => o.classList.toggle("active", o === w));
   // the 404 window belongs to no address
   if (ROUTES.has(w.dataset.path)) setUrl(w.dataset.path, w.dataset.title, push);
@@ -287,6 +287,76 @@ const pick = evidence[Math.floor(Math.random() * evidence.length)];
 $("#roll-img").src = "/assets/img/" + pick.src;
 $("#roll-cap").textContent = pick.cap;
 $("#roll").hidden = false;
+
+// ---------- Widgets ----------
+// Drag one by its title, X closes it, its taskbar icon brings it back. The browser remembers.
+let places = {};
+try { places = JSON.parse(localStorage.getItem("widgets")) || {}; } catch (e) { /* private mode */ }
+
+$$(".widget").forEach((w) => {
+  const bar = $("header", w), icon = $(`.toggle[aria-controls="${w.id}"]`);
+  const at = places[w.id] = { x: 0, y: 0, off: false, ...places[w.id] };   // x, y: how far from its spot in the column
+  const save = () => { try { localStorage.setItem("widgets", JSON.stringify(places)); } catch (e) { /* private mode */ } };
+  const raise = () => { if (+w.style.zIndex !== zTop) w.style.zIndex = ++zTop; };
+
+  function place() {
+    let { x, y } = at;
+    if (w.offsetParent && (x || y)) {                     // moved: keep the title on the screen
+      const r = w.getBoundingClientRect();
+      const left = r.left - (parseFloat(w.style.left) || 0), top = r.top - (parseFloat(w.style.top) || 0);
+      x = Math.max(Math.min(x, innerWidth - r.width - left), -left);
+      y = Math.max(Math.min(y, innerHeight - 90 - top), -top);
+    }
+    w.style.left = x + "px";
+    w.style.top = y + "px";
+    return { x, y };
+  }
+  function toggle(on) {
+    at.off = !on;
+    w.classList.toggle("off", !on);
+    icon.setAttribute("aria-pressed", String(on));
+    place();
+  }
+  const covered = () => {
+    const a = w.getBoundingClientRect();
+    return [...shown(), ...$$(".widget:not(.off)")].some((o) => {
+      const b = o.getBoundingClientRect();
+      return o !== w && +o.style.zIndex > +w.style.zIndex && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    });
+  };
+
+  toggle(!at.off);
+  addEventListener("resize", place);
+  document.fonts.ready.then(place);                       // the column shifts a little when the fonts arrive
+  w.addEventListener("pointerdown", raise);
+  $(".x", w).addEventListener("click", () => {
+    toggle(false);
+    save();
+    icon.focus();
+    icon.classList.remove("flash");
+    void icon.offsetWidth;
+    icon.classList.add("flash");                          // shows where it went
+  });
+  icon.addEventListener("click", () => {
+    icon.classList.remove("flash");
+    if (at.off || covered()) { toggle(true); raise(); } else toggle(false);
+    save();
+  });
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.button || e.target.closest(".ctl")) return;
+    const from = place(), x = e.clientX, y = e.clientY;
+    bar.setPointerCapture(e.pointerId);
+    const move = (m) => {
+      at.x = from.x + m.clientX - x;
+      at.y = from.y + m.clientY - y;
+      Object.assign(at, place());
+    };
+    const stop = () => { bar.removeEventListener("pointermove", move); save(); };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", stop, { once: true });
+    bar.addEventListener("pointercancel", stop, { once: true });
+  });
+});
 
 // ---------- Search ----------
 // search-index.json is written by tools/build.py and covers every page.
